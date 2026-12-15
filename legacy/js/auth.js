@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { ready, notify: toast, escapeHtml, fetchJson, currentMember } = window.ModooCommon;
+  const { ready, notify: toast, escapeHtml, fetchJson, currentMember, saveToken } = window.ModooCommon;
   const $ = (s, base = document) => base.querySelector(s);
   const $$ = (s, base = document) => [...base.querySelectorAll(s)];
 
@@ -12,10 +12,12 @@
     const toggle = $('#loginPasswordToggle');
     const feedback = $('#loginError');
 
-    if (new URLSearchParams(location.search).has('error')) {
-      feedback.textContent = '아이디와 비밀번호를 확인하세요.';
+    const submit = $('button[type="submit"]', form);
+
+    function showError(message) {
+      feedback.textContent = message;
+      feedback.focus();
     }
-    if (feedback.textContent.trim()) feedback.focus();
 
     toggle.addEventListener('click', () => {
       const reveal = password.type === 'password';
@@ -24,6 +26,31 @@
     });
 
     form.addEventListener('input', () => { feedback.textContent = ''; });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: $('#loginUsername').value, password: password.value })
+        });
+        if (response.status === 401) {
+          showError('아이디와 비밀번호를 확인하세요.');
+          return;
+        }
+        const authorization = response.headers.get('Authorization');
+        if (!response.ok || !authorization) throw new Error('HTTP ' + response.status);
+        saveToken(authorization);
+        location.replace('/');
+      } catch {
+        showError('로그인하지 못했습니다. 잠시 후 다시 시도하세요.');
+      } finally {
+        submit.disabled = false;
+      }
+    });
   }
 
   // === 2. 회원가입 다단계 폼 ===
@@ -264,6 +291,8 @@
   async function init() {
     await ready;
     const page = document.body?.dataset?.page;
+    // 로그인 여부를 확인하는 동안 제출해도 폼이 그대로 전송되지 않도록 먼저 연결한다.
+    if (page === 'login') setupLogin();
     if (page === 'login' || page === 'signup') {
       try {
         if (await currentMember()) {
@@ -274,8 +303,7 @@
         // Fall through to render auth page when session lookup fails.
       }
     }
-    if (page === 'login') setupLogin();
-    else if (page === 'signup') setupSignup();
+    if (page === 'signup') setupSignup();
   }
 
   init();

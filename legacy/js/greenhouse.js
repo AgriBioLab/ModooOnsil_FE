@@ -3,6 +3,7 @@
   'use strict';
 
   const {
+    apiFetch,
     ready,
     notify,
     escapeHtml,
@@ -66,7 +67,7 @@
   }
 
   async function requestList(path, signal) {
-    const response = await fetch('/api/greenhouses' + path, {
+    const response = await apiFetch('/api/greenhouses' + path, {
       headers: { Accept: 'application/json' },
       signal
     });

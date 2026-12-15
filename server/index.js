@@ -1,5 +1,5 @@
 // FE 서버: 화면(legacy 정적 HTML/CSS/JS)을 서빙하고 /api 요청은 BE로 프록시한다.
-// 브라우저는 FE 주소 하나로만 요청하므로 세션 쿠키(JSESSIONID)가 그대로 동작하고 CORS가 필요 없다.
+// 브라우저는 FE 주소 하나로만 요청하므로 CORS가 필요 없다. 로그인 토큰(JWT)은 Authorization 헤더로 그대로 넘긴다.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';

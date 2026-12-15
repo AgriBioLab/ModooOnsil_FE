@@ -13,9 +13,9 @@
 
 ## 동작 방식
 
-브라우저는 FE 주소(기본 `http://localhost:5432`)로만 요청합니다. FE 서버가 `/api/**`를 BE(기본 `http://localhost:8881`)로 넘기므로 세션 쿠키(`JSESSIONID`)가 그대로 동작하고 CORS 설정이 필요 없습니다.
+브라우저는 FE 주소(기본 `http://localhost:5432`)로만 요청합니다. FE 서버가 `/api/**`를 BE(기본 `http://localhost:8881`)로 넘기므로 CORS 설정이 필요 없습니다.
 
-- 로그인: `POST /api/auth/login` (폼 전송, 성공 시 `/`, 실패 시 `/login?error`로 이동)
+- 로그인: `POST /api/auth/login` (JSON 전송, 응답 `Authorization` 헤더의 JWT를 브라우저에 저장해 이후 API 요청에 붙임)
 - 로그아웃: `POST /api/auth/logout`
 - 로그인이 필요한 화면은 `legacy/js/common.js`가 확인해서 `/login`으로 보냅니다.
 

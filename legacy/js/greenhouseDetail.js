@@ -3,6 +3,7 @@
   'use strict';
 
   const {
+    apiFetch,
     ready,
     notify,
     currentMember,
@@ -88,7 +89,7 @@
     }
 
     try {
-      const response = await fetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
+      const response = await apiFetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
         headers: { Accept: 'application/json' }
       });
       if (response.status === 401) {
@@ -112,7 +113,7 @@
     if (okBtn) okBtn.disabled = true;
 
     try {
-      const response = await fetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
+      const response = await apiFetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
         method: 'DELETE'
       });
       if (response.status === 401) {

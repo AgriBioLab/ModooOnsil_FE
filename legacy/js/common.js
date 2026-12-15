@@ -218,8 +218,25 @@
     }, 3400);
   }
 
+  // === 로그인 토큰(JWT) ===
+  const TOKEN_KEY = 'modooonsil.token';
+
+  function saveToken(authorization) {
+    localStorage.setItem(TOKEN_KEY, authorization);
+  }
+
+  // BE API 요청. 저장된 토큰을 Authorization 헤더에 붙이고, 401이면 만료된 토큰이므로 지운다.
+  async function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers);
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers.set('Authorization', token);
+    const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) localStorage.removeItem(TOKEN_KEY);
+    return response;
+  }
+
   async function currentMember() {
-    const response = await fetch('/api/auth/me', { headers: { Accept: 'application/json' } });
+    const response = await apiFetch('/api/auth/me', { headers: { Accept: 'application/json' } });
     if (response.status === 401) return null;
     return (await checkResponse(response)).json();
   }
@@ -244,8 +261,9 @@
 
   async function logout() {
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      const response = await apiFetch('/api/auth/logout', { method: 'POST' });
       await checkResponse(response);
+      localStorage.removeItem(TOKEN_KEY);
       location.replace('/login');
     } catch {
       notify('로그아웃하지 못했습니다. 다시 시도하세요.');
@@ -329,7 +347,7 @@
   }
 
   function fetchJson(url, options) {
-    return fetch(url, options)
+    return apiFetch(url, options)
       .then(checkResponse)
       .then(response => response.json());
   }
@@ -389,7 +407,7 @@
 
   window.ModooCommon = {
     ready, notify, escapeHtml, checkResponse, fetchJson, setButtonsDisabled,
-    currentMember,
+    apiFetch, saveToken, currentMember,
     showAccount, bindAccount, setCurrentMenu, renderPagination
   };
 })();
