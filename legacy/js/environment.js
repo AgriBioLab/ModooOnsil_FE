@@ -3,6 +3,7 @@
   'use strict';
 
   const {
+    apiFetch,
     ready,
     notify,
     escapeHtml,
@@ -58,7 +59,7 @@
   const shortMetricLabel = label => (label || '').replace('온실 내부 ', '').replace(' 측정값', '');
 
   async function fetchJson(url, options = {}) {
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       ...options,
       headers: { Accept: 'application/json', ...(options.headers || {}) }
     });

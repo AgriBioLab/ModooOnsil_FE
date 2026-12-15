@@ -152,7 +152,7 @@
       if (button.disabled) return;
       button.disabled = true;
       try {
-        const response = await fetch('/api/auth/me/certification', {
+        const response = await window.ModooCommon.apiFetch('/api/auth/me/certification', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ businessNumber: certNumber.value.trim() })
@@ -194,7 +194,7 @@
       if (button.disabled) return;
       button.disabled = true;
       try {
-        const response = await fetch('/api/auth/password', {
+        const response = await window.ModooCommon.apiFetch('/api/auth/password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ currentPassword: current.value, newPassword: next.value })
@@ -236,7 +236,7 @@
       button.disabled = true;
       try {
         const profile = Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, value(id)]));
-        const response = await fetch(path, {
+        const response = await window.ModooCommon.apiFetch(path, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(profile)

@@ -3,6 +3,7 @@
   'use strict';
 
   const {
+    apiFetch,
     ready,
     notify,
     currentMember,
@@ -78,7 +79,7 @@
     }
 
     try {
-      const response = await fetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
+      const response = await apiFetch(`/api/greenhouses/${encodeURIComponent(greenhouseId)}`, {
         headers: { Accept: 'application/json' }
       });
       if (response.status === 401) {
@@ -148,7 +149,7 @@
     const method = isEdit ? 'PUT' : 'POST';
 
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

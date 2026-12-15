@@ -3,6 +3,7 @@
   'use strict';
 
   const {
+    apiFetch,
     ready,
     notify,
     escapeHtml,
@@ -58,7 +59,7 @@
           body: JSON.stringify(body)
         };
 
-    const response = await fetch(url, fetchOptions);
+    const response = await apiFetch(url, fetchOptions);
     if (response.status === 401) {
       location.replace('/login');
       throw new Error('로그인이 필요합니다.');

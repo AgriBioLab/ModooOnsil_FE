@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { ready, currentMember, showAccount, bindAccount, setCurrentMenu, renderPagination } = window.ModooCommon;
+  const { apiFetch, ready, currentMember, showAccount, bindAccount, setCurrentMenu, renderPagination } = window.ModooCommon;
   const page = '/cultivation-plans';
   const api = '/api/cultivation-plans';
   const { planView, planId } = document.body.dataset;
@@ -21,7 +21,7 @@
       options.headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(data);
     }
-    const response = await fetch(url, options);
+    const response = await apiFetch(url, options);
     if (response.status === 401) {
       location.replace('/login');
       throw new Error('로그인이 필요합니다.');
