@@ -1,0 +1,186 @@
+.module-actions-left {
+  margin-right: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subsection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.subsection-head h3 {
+  margin: 0;
+}
+
+.subsection-head .counter {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.module-input-grid.cycle-basic-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.module-input-grid.cycle-crop-bar {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.cycle-load-action {
+  display: flex;
+  align-items: flex-end;
+}
+
+.cycle-active-notice {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #f2d399;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+}
+
+.cycle-period-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cycle-period-inline .ctrl,
+.cycle-period-inline .drp-wrap {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cycle-period-inline .cycle-period-select {
+  flex: 0 0 140px;
+}
+
+.cycle-table th:nth-child(2),
+.cycle-table td:nth-child(2) {
+  width: 19%;
+}
+
+.cycle-table th:nth-child(3),
+.cycle-table td:nth-child(3),
+.cycle-table th:nth-child(4),
+.cycle-table td:nth-child(4) {
+  width: 10%;
+  white-space: nowrap;
+}
+
+.cycle-table th:nth-child(5),
+.cycle-table td:nth-child(5) {
+  width: 11%;
+  white-space: nowrap;
+}
+
+.cycle-table th:nth-child(6),
+.cycle-table td:nth-child(6) {
+  width: 21%;
+  white-space: nowrap;
+}
+
+.cycle-table th:nth-child(7),
+.cycle-table td:nth-child(7) {
+  width: 20%;
+  white-space: nowrap;
+}
+
+.cycle-table th:nth-child(8),
+.cycle-table td:nth-child(8) {
+  width: 104px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .cycle-period-inline {
+    flex-wrap: wrap;
+  }
+
+  .cycle-period-inline .cycle-period-select {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .module-input-grid.cycle-basic-grid,
+  .module-input-grid.cycle-crop-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-criteria-panel {
+  margin-top: 12px;
+}
+
+.plan-delete-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.plan-delete-confirm[hidden] {
+  display: none;
+}
+
+.plan-end-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-end-form[hidden] {
+  display: none;
+}
+
+.plan-end-form label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.plan-end-form .ctrl {
+  width: 100%;
+  resize: vertical;
+}
+
+.plan-end-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.plan-tablewrap-spaced {
+  margin-top: 14px;
+}
+.page-content [hidden] {
+  display: none;
+}
+
+#planFields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#planForm .form-actions {
+  padding: 14px 20px 18px;
+  border-top: 0;
+}

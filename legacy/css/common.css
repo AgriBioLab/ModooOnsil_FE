@@ -1,0 +1,227 @@
+@import url('./layout.css');
+@import url('./date-picker.css');
+@import url('./components.css');
+
+@charset "UTF-8";
+
+@font-face {
+  font-family: 'GmarketSansBold';
+  src: url('../fonts/GmarketSansBold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pretendard GOV';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url('../vendor/krds/fonts/PretendardGOV-Regular.subset.woff2') format('woff2'),
+    url('../vendor/krds/fonts/PretendardGOV-Regular.subset.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Pretendard GOV';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    url('../vendor/krds/fonts/PretendardGOV-Medium.subset.woff2') format('woff2'),
+    url('../vendor/krds/fonts/PretendardGOV-Medium.subset.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Pretendard GOV';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    url('../vendor/krds/fonts/PretendardGOV-Bold.subset.woff2') format('woff2'),
+    url('../vendor/krds/fonts/PretendardGOV-Bold.subset.woff') format('woff');
+}
+
+:root {
+  color-scheme: light;
+  --paper: var(--krds-light-color-surface-white, #ffffff);
+  --soft: var(--krds-light-color-surface-gray-subtler, #f4f5f6);
+  --soft2: var(--krds-light-color-surface-white, #ffffff);
+  --ink: var(--krds-light-color-text-basic, #1e2124);
+  --muted: var(--krds-light-color-text-subtle, #464c53);
+  --line: var(--krds-light-color-border-gray-light, #cdd1d5);
+  --line-dark: var(--krds-light-color-border-gray, #8a949e);
+  --primary: var(--krds-color-light-success-60, #267337);
+  --primary-hover: var(--krds-color-light-success-70, #285d33);
+  --primary-pressed: var(--krds-color-light-success-80, #1f4727);
+  --primary-soft: var(--krds-color-light-success-10, #d8eedd);
+  --primary-text: var(--krds-color-light-success-70, #285d33);
+  --krds-light-color-button-primary-fill: var(--primary);
+  --krds-light-color-button-primary-fill-hover: var(--primary-hover);
+  --krds-light-color-button-primary-fill-pressed: var(--primary-pressed);
+  --krds-light-color-button-secondary-fill: #ffffff;
+  --krds-light-color-button-secondary-fill-hover: var(--primary-soft);
+  --krds-light-color-button-secondary-border: var(--primary);
+  --krds-light-color-text-primary: var(--primary-text);
+  --krds-light-color-border-primary: var(--primary);
+  --krds-light-color-surface-primary-subtler: var(--primary-soft);
+  --krds-light-color-action-primary: var(--primary);
+  --krds-light-color-action-primary-hover: var(--primary-hover);
+  --krds-light-color-action-primary-pressed: var(--primary-pressed);
+  --krds-light-color-element-primary: var(--primary);
+  --sidebar: 240px;
+  --top: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  margin: 0;
+  font-size: 62.5%;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--soft);
+  color: var(--ink);
+  font-family:
+    var(--krds-typo-font-type, 'Pretendard GOV'), 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+button,
+select,
+input,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app[hidden],
+.signed-out[hidden],
+.login-form [hidden],
+.navgroup[hidden] {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 11px;
+}
+
+.page-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  gap: inherit;
+}
+
+.page-content:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: -48px;
+  left: 16px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: top 0.12s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* === 브랜드 로고(심볼 + GmarketSansBold 워드마크) === */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 27px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  font-family: 'GmarketSansBold', 'Pretendard GOV', 'Malgun Gothic', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #13261b;
+}
+
+.brand-lockup.is-inverse .brand-wordmark {
+  color: #ffffff;
+}
+
+.topbar-brand .brand-mark {
+  width: 26px;
+  height: 22px;
+}
+
+.topbar-brand .brand-wordmark {
+  font-size: 16px;
+}
+
+

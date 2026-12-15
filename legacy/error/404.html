@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>모두의온실 | 에러 404</title>
+
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/error.css" />
+
+    <script src="/js/error.js" defer></script>
+  </head>
+
+  <body>
+    <main class="minimal-error-wrap">
+      <!-- 상단 로고 -->
+      <a class="minimal-error-home-link" href="/index.html" aria-label="모두의 온실 홈으로 이동">
+        <span class="brand-lockup">
+          <img class="brand-mark" src="/img/logo-mark.svg" alt="" />
+          <span class="brand-wordmark">모두의 온실</span>
+        </span>
+      </a>
+
+      <!-- 안내 카드 -->
+      <section class="minimal-error-card" aria-labelledby="errorHeading">
+        <p class="minimal-error-code">에러 404</p>
+        <h1 id="errorHeading" class="minimal-error-title">페이지를 찾을 수 없습니다.</h1>
+        <p class="minimal-error-desc">
+          요청하신 페이지의 주소가 올바르지 않거나 변경·삭제되었습니다.<br />
+          입력하신 주소(URL)를 다시 확인해 주세요.
+        </p>
+
+        <div class="minimal-error-actions">
+          <a class="krds-btn medium primary" href="/index.html">메인으로 이동</a>
+          <button type="button" id="errorBackBtn" class="krds-btn medium secondary">이전 페이지로 이동</button>
+        </div>
+      </section>
+
+      <!-- 저작권 안내 -->
+      <p class="minimal-error-copy">&copy; 2026 모두의온실. All rights reserved.</p>
+    </main>
+  </body>
+
+</html>
