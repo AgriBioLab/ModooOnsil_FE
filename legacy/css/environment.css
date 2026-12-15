@@ -1,0 +1,392 @@
+.env-latest-panel {
+  flex: none;
+}
+
+.env-kpi-groups {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.env-latest-panel.is-svg-iot .env-kpi-groups {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f3faf6 0%, #f8fbf9 62%, #faf6ef 100%);
+}
+
+.env-gh-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.env-kpi-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.env-kpi-grid.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.env-kpi-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.env-latest-panel.is-svg-iot .env-kpi-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.env-kpi-card {
+  display: grid;
+  gap: 4px;
+  padding: 7px 10px;
+  border: 1px solid #dde5e0;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.env-latest-panel.is-svg-iot .env-kpi-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(2px);
+}
+
+.env-kpi-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.env-kpi-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: #1f7a4c;
+}
+
+.env-kpi-card.is-sub .env-kpi-icon {
+  color: #b46914;
+}
+
+.env-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.env-kpi-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.env-kpi-value small {
+  margin-left: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.env-kpi-value.is-empty {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.iot-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eaf6ee;
+  border: 1px solid #c5e3ce;
+  color: #1e6b34;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.iot-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22a046;
+  box-shadow: 0 0 0 2px rgba(34, 160, 70, 0.22);
+}
+
+.env-history-panel {
+  flex: none;
+}
+
+.env-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.env-inline-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.env-inline-tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.env-inline-tab:hover {
+  color: var(--ink);
+}
+
+.env-inline-tab[aria-selected='true'] {
+  color: var(--primary-text);
+  border-bottom: 2px solid var(--primary);
+  font-weight: 700;
+}
+
+.env-history-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.env-period-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.env-ctrl-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.env-ctrl-field .ctrl,
+.env-period-filter .ctrl {
+  width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.env-ctrl-field select.ctrl {
+  padding-right: 32px;
+}
+
+.env-period-filter .drp-wrap {
+  width: 196px;
+}
+
+.env-period-filter .drp-trigger {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.env-period-filter .drp-popover {
+  left: auto;
+  right: 0;
+}
+
+.env-search-btn {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.env-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px 10px;
+  flex-wrap: wrap;
+}
+
+.env-chart-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.env-chart-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #edf6f0;
+  border: 1px solid #cce3d4;
+  color: #1f6b3c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.env-chart-body {
+  padding-top: 14px;
+  background: linear-gradient(180deg, rgba(244, 250, 246, 0.35) 0%, #ffffff 100%);
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 245px;
+  display: block;
+  background: transparent;
+}
+
+.env-history-panel > .tablewrap {
+  padding: 14px 20px 8px;
+}
+
+.env-history-panel .data-table {
+  border-top: 1px solid var(--krds-light-color-border-gray, #cdd1d5);
+}
+
+.env-history-panel .data-table th {
+  background: #ffffff;
+  border-bottom: 1px solid #d5dbe3;
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+.env-history-panel .data-table td {
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+.env-table {
+  min-width: 0;
+}
+
+.env-table th,
+.env-table td {
+  padding: 10px 8px;
+  font-size: 12.5px;
+}
+
+.env-table th {
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.35;
+}
+
+.env-table th:nth-child(2),
+.env-table td:nth-child(2) {
+  width: 132px;
+  white-space: nowrap;
+}
+
+.env-table th.tnum,
+.env-table td.tnum {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.issue-table th.col-status,
+.issue-table td.col-status {
+  width: 96px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.issue-table th.col-date,
+.issue-table td.col-date {
+  width: 155px;
+  white-space: nowrap;
+}
+
+.issue-table th.col-type,
+.issue-table td.col-type {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.issue-table th.tnum.col-val,
+.issue-table td.tnum.col-val {
+  width: 110px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.issue-action-form {
+  display: grid;
+  gap: 12px;
+}
+
+.issue-action-form .field {
+  margin: 0;
+}
+
+.issue-action-form .ctrl#issueNextStatus {
+  max-width: 260px;
+}
+
+@media (max-width: 900px) {
+  .env-kpi-grid.cols-5,
+  .env-kpi-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.env-chart-empty {
+  padding: 20px;
+}
+
+.env-issue-action-panel {
+  margin-top: 12px;
+}
+
+.env-issue-action-panel[hidden] {
+  display: none;
+}
+
+.issue-action-summary {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--bg-soft, #f7f9f8);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.issue-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.env-history-panel [hidden] {
+  display: none;
+}

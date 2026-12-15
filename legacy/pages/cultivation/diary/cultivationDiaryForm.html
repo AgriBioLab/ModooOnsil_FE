@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+
+  <head>
+    <base href="/" />
+    <title data-edit-text="모두의온실 | 재배일지작업 수정">모두의온실 | 재배일지작업 등록</title>
+
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+      <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+      <link rel="stylesheet" href="/css/common.css" />
+      <script src="/js/common.js?v=20261215-fe" defer></script>
+
+    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
+    <script src="/js/date-picker.js" defer></script>
+    <script src="/js/cultivationDiary.js?v=20261126-mvc-split" defer></script>
+  </head>
+
+  <body data-page="create" data-page-edit="edit" data-route="/cultivation-diaries" data-route-key="diary">
+    <div class="app">
+      <!-- 사이드바 -->
+      <aside class="sidebar" id="appSidebar" aria-label="서비스 탐색">
+  <div class="sidebar-head">
+    <a class="brand" id="brand" href="/index.html" aria-label="모두의 온실 홈">
+      <span class="brand-lockup is-inverse">
+        <img class="brand-mark" src="/img/logo-mark-white.svg" alt="" />
+        <span class="brand-wordmark">모두의 온실</span>
+      </span>
+    </a>
+    <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="전체메뉴 닫기">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+  <div class="sidebar-user-bar" id="sidebarUserBar" aria-label="로그인 계정 요약">
+    <div class="sidebar-user-meta">
+      <strong id="sidebarUserName"></strong>
+      <span class="sidebar-cert-badge" id="sidebarUserCert"></span>
+    </div>
+    <div class="sidebar-user-farm" id="sidebarUserFarm"></div>
+  </div>
+  <nav class="nav" id="navigation" aria-label="주 메뉴">
+    <a class="navbtn nav-home" href="/index.html" data-go="home">
+      <svg
+        class="nav-ico"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+      </svg>
+      <span>홈</span>
+    </a>
+    <div class="navgroup" role="group" aria-label="재배일지작업">
+      <div class="navhead nav-group-title">
+        <svg
+          class="nav-ico"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="4" rx="1" />
+          <path d="M9 12h6M9 16h4" />
+        </svg>
+        재배일지작업
+      </div>
+      <a class="navbtn nav-sub" href="/cultivation-diaries" data-go="list">재배일지작업목록</a>
+      <a class="navbtn nav-sub" href="/cultivation-diaries/new" data-go="create">
+        재배일지작업등록
+      </a>
+    </div>
+    <div class="navgroup" role="group" aria-label="작기계획">
+      <div class="navhead nav-group-title">
+        <svg
+          class="nav-ico"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+        작기계획
+      </div>
+      <a class="navbtn nav-sub" href="/cultivation-plans" data-go="cycle-list">
+        작기계획목록
+      </a>
+      <a
+        class="navbtn nav-sub"
+        href="/cultivation-plans/new"
+        data-go="cycle-create">
+        작기계획등록
+      </a>
+    </div>
+    <div class="navgroup" role="group" aria-label="온실">
+      <div class="navhead nav-group-title">
+        <svg
+          class="nav-ico"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+          <path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" />
+        </svg>
+        온실
+      </div>
+      <a class="navbtn nav-sub" href="/greenhouses/environments" data-go="env-list">
+        온실 환경변화
+      </a>
+      <a class="navbtn nav-sub" href="/greenhouses/environment-issues" data-go="issue-list">
+        온실 환경 이슈
+      </a>
+      <a class="navbtn nav-sub" href="/greenhouses" data-go="gh-list">온실목록</a>
+      <a class="navbtn nav-sub" href="/greenhouses/new" data-go="gh-create">
+        온실등록
+      </a>
+    </div>
+    <div class="navgroup" role="group" aria-label="내정보">
+      <div class="navhead nav-group-title">
+        <svg
+          class="nav-ico"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0" />
+        </svg>
+        내정보
+      </div>
+      <a class="navbtn nav-sub" href="/mypage" data-go="profile">농장정보</a>
+      <a class="navbtn nav-sub" href="/mypage?tab=cert" data-go="cert">농업경영체 인증</a>
+      <a class="navbtn nav-sub" href="/mypage?tab=pw" data-go="member">농민 회원정보</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot" id="sidebarFoot"></div>
+</aside>
+
+      <div class="workarea">
+        <!-- 상단 헤더 -->
+        <header class="topbar">
+  <div class="topbar-start">
+    <button
+      type="button"
+      class="mobile-menu-btn"
+      id="menuToggleBtn"
+      aria-label="전체메뉴 열기"
+      aria-controls="appSidebar"
+      aria-expanded="false">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+      <span>메뉴</span>
+    </button>
+    <a class="topbar-brand" href="/index.html" aria-label="모두의 온실 홈">
+      <span class="brand-lockup">
+        <img class="brand-mark" src="/img/logo-mark.svg" alt="" />
+        <span class="brand-wordmark">모두의 온실</span>
+      </span>
+    </a>
+    <div class="topbar-title"></div>
+  </div>
+  <div class="header-account" aria-label="로그인 사용자 정보">
+    <span class="header-identity">
+      <strong id="userName"></strong>
+      <span id="userCertification"></span>
+    </span>
+    <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
+    <button class="btn xs header-btn" type="button" id="logoutButton">로그아웃</button>
+  </div>
+</header>
+
+        <!-- 본문 -->
+        <main>
+          <nav class="crumb" aria-label="현재 위치">
+            <span id="crumb" data-edit-text="재배일지작업 / 수정">재배일지작업 / 등록</span>
+          </nav>
+
+          <div class="page-content" id="main" tabindex="-1">
+            <!-- 상단 제목 -->
+            <div class="pagehead">
+              <div>
+                <h1 data-edit-text="재배일지작업 수정">재배일지작업 등록</h1>
+                <p id="formLoadErrorMsg" class="hidden"></p>
+              </div>
+              <a class="backlink hidden" id="returnList" href="/cultivation-diaries">← 재배일지작업 목록으로</a>
+            </div>
+
+            <!-- 등록 / 수정 폼 -->
+            <form class="editor-shell" id="diaryForm" novalidate>
+              <!-- 좌측 기본정보 패널 -->
+              <section class="panel editor-summary" aria-label="재배일지작업 기본정보">
+                <div class="summary-strip">
+                  <div class="summary-fact">
+                    <span>작기계획명</span>
+                    <span class="summary-value" id="summaryCycle">—</span>
+                  </div>
+                  <div class="summary-fact">
+                    <span>품목명 · 품종명</span>
+                    <span class="summary-value" id="summaryCrop">—</span>
+                  </div>
+                  <div class="summary-fact">
+                    <span>온실명</span>
+                    <span class="summary-value" id="summaryHouse">—</span>
+                  </div>
+                  <div class="summary-fact">
+                    <span>실제 작업일</span>
+                    <span class="summary-value" id="summaryDate">—</span>
+                  </div>
+                  <div class="summary-fact">
+                    <span>실제 생육단계</span>
+                    <span class="summary-value" id="summaryStage">—</span>
+                  </div>
+                </div>
+
+                <div class="summary-detail" id="baseFields">
+                  <div class="field">
+                    <label for="cycleId">작기계획명 <span class="required">*</span></label>
+                    <select class="ctrl" id="cycleId" data-edit-disabled></select>
+                  </div>
+
+                  <div class="field">
+                    <label for="workDateTrigger">실제 작업일 <span class="required">*</span></label>
+                    <div id="workDateControl"></div>
+                  </div>
+
+                  <div class="stage-group" aria-label="실제 생육단계">
+                    <div class="field">
+                      <label for="stageId">해당 날짜의 실제 생육단계 <span class="required">*</span></label>
+                      <select class="ctrl" id="stageId"></select>
+                    </div>
+                  </div>
+
+                  <div class="reason-box hidden" id="confirmedReasonBox">
+                    <span class="reason-box-title">확정된 변경 사유</span>
+                    <p class="reason-text" id="confirmedReasonText"></p>
+                  </div>
+
+                  <div class="reason-box hidden" id="reasonBox">
+                    <label for="stageChangeReason" class="label">생육단계 변경 사유 *</label>
+                    <textarea class="ctrl textarea" id="stageChangeReason" rows="4" maxlength="500" placeholder="실제 생육단계를 변경한 근거와 관찰 내용을 입력하세요"></textarea>
+                  </div>
+
+                  <div id="duplicateNotice" class="errorbox hidden" role="status">해당 날짜에 이미 재배일지가 등록되어 있습니다.</div>
+                  <div id="formError" class="errorbox hidden" role="alert"></div>
+                </div>
+              </section>
+
+              <!-- 우측 작업내용 패널 -->
+              <section class="panel editor-workpanel">
+                <div class="panel-head">
+                  <p class="panel-title">작업내용</p>
+                  <span class="counter" id="taskTotal">0건</span>
+                </div>
+
+                <div class="task-body">
+                  <div class="task-tools">
+                    <span class="muted small">작업시간 오름차순</span>
+                  </div>
+
+                  <div class="task-scroll" id="tasksScroll">
+                    <div class="task-list-header">
+                      <span>작업명</span>
+                      <span>작업시간</span>
+                      <span>작업유형</span>
+                      <span>작업상태</span>
+                      <span></span>
+                    </div>
+                    <div id="taskList"></div>
+                  </div>
+
+                  <button class="add-btn" id="addTask" type="button">+ 작업내용 추가</button>
+
+                  <div class="form-actions">
+                    <a class="btn" id="cancel" href="/cultivation-diaries" data-edit-href="/cultivation-diaries/{id}">취소</a>
+                    <button class="btn main" type="submit" data-edit-text="수정 저장">등록</button>
+                  </div>
+                </div>
+              </section>
+            </form>
+          </div>
+        </main>
+
+        <!-- 푸터 -->
+        <footer class="site-footer">
+  <strong>모두의온실</strong>
+  <span>농민 누구나 쉽고 간편하게 쓰는 온실 재배관리</span>
+</footer>
+      </div>
+    </div>
+
+    <div
+      class="notice-toast hidden"
+      id="toast"
+      role="status"
+      aria-live="polite"></div>
+
+    <!-- 작업 카드 동적 추가용 템플릿 -->
+    <template id="diaryTaskCardTemplate">
+      <article class="task-card" data-taskid="">
+        <div class="task-summary">
+          <span class="task-title title-text">새 작업</span>
+          <span class="summary-time">09:00</span>
+          <span class="summary-type">관수</span>
+          <span class="krds-badge bg-light-gray summary-status">미완료</span>
+          <button class="trash" type="button" data-remove="" aria-label="새 작업 삭제" title="삭제">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M10 4h4M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="task-detail">
+          <div class="field wide">
+            <label>작업명 *</label>
+            <input class="ctrl compact-input t-name" maxlength="100" placeholder="작업명" />
+          </div>
+          <div class="field">
+            <label>작업유형 *</label>
+            <select class="ctrl t-type">
+              <option value="관수">관수</option>
+              <option value="방제">방제</option>
+              <option value="환경 조절">환경 조절</option>
+              <option value="생육 관리">생육 관리</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>작업시간 *</label>
+            <input class="ctrl t-time" type="time" />
+          </div>
+          <div class="field">
+            <label>작업상태 *</label>
+            <select class="ctrl t-status">
+              <option value="완료">완료</option>
+              <option value="미완료">미완료</option>
+            </select>
+          </div>
+          <div class="field wide">
+            <label>작업내용</label>
+            <textarea class="ctrl t-content" rows="2" placeholder="작업 내용을 입력하세요"></textarea>
+          </div>
+        </div>
+      </article>
+    </template>
+  </body>
+
+</html>
