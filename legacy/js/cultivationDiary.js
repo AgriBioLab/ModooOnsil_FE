@@ -844,7 +844,9 @@
     }
 
     if (!editDiary && !activePlans.length) {
-      showFormLoadError('진행 중인 작기가 없습니다.');
+      // 작기계획은 등록만 하면 "미진행"이고, 상세 화면에서 "시작"을 눌러야 "진행"이 되어 일지를 쓸 수 있다.
+      showFormLoadError('진행 중인 작기가 없습니다. 작기계획 상세 화면에서 "시작"을 누른 작기만 재배일지를 쓸 수 있습니다.');
+      document.getElementById('goPlans')?.classList.remove('hidden');
       return;
     }
 
