@@ -22,24 +22,34 @@
   --app-max: 480px;
   --tabbar-h: 60px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --touch: 44px;
+  /* 높이 규칙: 입력칸·버튼은 모두 --control-h, 목록 위 작은 도구 버튼은 --control-sm-h, 상단바 버튼은 36px */
+  --touch: 48px;
+  --control-h: 48px;
+  --control-sm-h: 40px;
   /* PC에서 가운데 정렬된 화면의 좌우 여백 (드로어처럼 left만 정할 수 있는 고정 요소용) */
   --app-gutter: max(0px, calc((100vw - var(--app-max)) / 2));
 }
 
+/* 문서(html) 하나만 스크롤한다. common.css의 height: 100%와 overflow-x: hidden이 겹치면
+   body가 따로 스크롤 영역이 되어, 맨 아래 내용이 하단 탭바 뒤에 남는다. */
 html {
+  /* 입력칸에 초점이 갈 때 하단 탭바·고정 버튼 뒤로 숨지 않게 */
+  scroll-padding-bottom: calc(var(--tabbar-h) + 96px);
+  height: auto;
+  min-height: 100%;
   background: #e9ecef;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  height: auto;
   max-width: var(--app-max);
   min-height: 100dvh;
   margin: 0 auto;
   background: var(--soft);
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 0 32px rgba(15, 23, 42, 0.08);
   -webkit-tap-highlight-color: rgba(38, 115, 55, 0.12);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.has-app-tabbar {
@@ -83,24 +93,59 @@ textarea,
   font-size: 16px !important;
 }
 
+/* 입력칸과 옆 버튼(중복 확인·주소 검색·비밀번호 보기 등)이 같은 높이가 되도록 고정 높이로 맞춘다 */
 input:not([type='checkbox']):not([type='radio']):not([type='file']),
 select,
-.ctrl,
-.krds-input,
+.ctrl:not(textarea),
+.krds-input:not(textarea),
 .krds-form-select {
-  min-height: var(--touch);
+  height: var(--control-h) !important;
+  min-height: var(--control-h) !important;
+  box-sizing: border-box;
 }
 
 .btn,
 .krds-btn,
-a.btn {
-  min-height: var(--touch);
+a.btn,
+.add-btn,
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h) !important;
+  min-height: var(--control-h) !important;
+  padding-block: 0 !important;
+  box-sizing: border-box;
   font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.btn.xs,
-.btn.sm {
-  min-height: 36px;
+/* 목록 위 도구 줄(보기 전환·등록)은 한 단계 작은 높이로 통일 */
+.list-summary-actions .btn,
+.list-summary-actions .btn.xs,
+.diary-view-switch,
+.diary-view-switch button {
+  height: var(--control-sm-h) !important;
+  min-height: var(--control-sm-h) !important;
+}
+
+.diary-view-switch {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.diary-view-switch button {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* 상단바 버튼(로그인·로그아웃·로그인 화면) */
+.header-btn,
+.btn.xs.header-btn {
+  height: 36px !important;
+  min-height: 36px !important;
   font-size: 13px;
 }
 
@@ -122,7 +167,6 @@ a.btn {
 }
 
 .header-account .header-btn {
-  min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
 }
@@ -364,11 +408,10 @@ table.is-card-table tbody td.is-title a {
 
 /* 필터 접기 (mobile.js) */
 .filter-toggle {
-  display: flex;
-  align-items: center;
+  display: flex !important;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
-  min-height: var(--touch);
   margin: 0 0 10px;
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -422,16 +465,31 @@ form.list-filter-strip[data-mobile-toggle] {
   border-radius: 12px;
 }
 
+/* 필터 버튼 줄: 어느 목록이든 [초기화 | 검색] 한 줄, 같은 높이 */
 form.list-filter-strip[data-mobile-toggle] .list-filter-actions,
 form.list-filter-strip[data-mobile-toggle] .list-ctrl-actions,
 form.list-filter-strip[data-mobile-toggle] .diary-filter-actions {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
   gap: 8px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
 }
 
-form.list-filter-strip[data-mobile-toggle] button {
-  width: 100%;
+form.list-filter-strip[data-mobile-toggle] .list-filter-actions > button,
+form.list-filter-strip[data-mobile-toggle] .list-ctrl-actions > button,
+form.list-filter-strip[data-mobile-toggle] .diary-filter-actions > button {
+  flex: 1 1 0;
+  order: 1;
+  width: auto;
+  margin: 0;
+}
+
+form.list-filter-strip[data-mobile-toggle] button[type='submit'] {
+  flex-grow: 2;
+  order: 2;
 }
 
 .pagination {
@@ -518,7 +576,7 @@ form.list-filter-strip[data-mobile-toggle] button {
 .home-quick-actions .btn.main {
   grid-column: 1 / -1;
   order: -1;
-  min-height: 52px;
+  min-height: var(--control-h);
   font-size: 16px;
 }
 
@@ -647,7 +705,6 @@ form.list-filter-strip[data-mobile-toggle] button {
 
 .add-btn {
   width: 100%;
-  min-height: 52px;
   border-radius: 12px;
   font-size: 16px;
   font-weight: 700;
@@ -730,7 +787,6 @@ form.list-filter-strip[data-mobile-toggle] button {
 }
 
 .landing-top-actions .header-btn {
-  min-height: 36px;
   border-radius: 999px;
 }
 
@@ -779,7 +835,6 @@ form.list-filter-strip[data-mobile-toggle] button {
 
 .landing-hero-actions .btn {
   width: 100%;
-  min-height: 52px;
   font-size: 16px;
 }
 
@@ -854,7 +909,6 @@ form.list-filter-strip[data-mobile-toggle] button {
 .login-form button[type='submit'],
 .signup-actions .krds-btn {
   width: 100%;
-  min-height: 52px;
   font-size: 16px;
 }
 
