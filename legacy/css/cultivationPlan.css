@@ -101,21 +101,19 @@
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .cycle-period-inline {
-    flex-wrap: wrap;
-  }
-
-  .cycle-period-inline .cycle-period-select {
-    flex: 1 1 100%;
-  }
+/* (모바일 전용) 예전 @media (max-width: 900px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.cycle-period-inline {
+  flex-wrap: wrap;
 }
 
-@media (max-width: 720px) {
-  .module-input-grid.cycle-basic-grid,
-  .module-input-grid.cycle-crop-bar {
-    grid-template-columns: 1fr;
-  }
+.cycle-period-inline .cycle-period-select {
+  flex: 1 1 100%;
+}
+
+/* (모바일 전용) 예전 @media (max-width: 720px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.module-input-grid.cycle-basic-grid,
+.module-input-grid.cycle-crop-bar {
+  grid-template-columns: 1fr;
 }
 
 .plan-criteria-panel {

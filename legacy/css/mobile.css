@@ -1,0 +1,1021 @@
+@charset "UTF-8";
+/*
+ * 모바일 전용 화면 (모든 화면에서 마지막에 불러온다)
+ *
+ * 서비스는 휴대폰 화면만 지원한다.
+ *  - 기존 CSS의 @media (max-width: …) 블록은 항상 적용되도록 풀어 두었고, PC용 min-width 블록은 지웠다.
+ *  - PC에서 열면 휴대폰 폭(--app-max) 화면을 가운데에 보여 준다.
+ *  - 하단 탭바·목록 카드·필터 접기는 /js/mobile.js가 마크업을 붙이고, 모양은 이 파일이 맡는다.
+ *
+ * 목차
+ *  1. 공통 토큰 · 화면 폭
+ *  2. 터치 · 입력 크기
+ *  3. 상단바 · 드로어 · 하단 탭바 · 토스트
+ *  4. 페이지 머리 · 목록(카드) · 필터 · 페이지네이션
+ *  5. 폼 · 하단 고정 버튼
+ *  6. 화면별: 홈 · 온실 · 작기계획 · 재배일지 · 내정보
+ *  7. 랜딩 · 로그인 · 회원가입
+ */
+
+/* === 1. 공통 토큰 · 화면 폭 === */
+:root {
+  --app-max: 480px;
+  --tabbar-h: 60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 높이 규칙: 입력칸·버튼은 모두 --control-h, 목록 위 작은 도구 버튼은 --control-sm-h, 상단바 버튼은 36px */
+  --touch: 48px;
+  --control-h: 48px;
+  --control-sm-h: 40px;
+  /* PC에서 가운데 정렬된 화면의 좌우 여백 (드로어처럼 left만 정할 수 있는 고정 요소용) */
+  --app-gutter: max(0px, calc((100vw - var(--app-max)) / 2));
+}
+
+/* 문서(html) 하나만 스크롤한다. common.css의 height: 100%와 overflow-x: hidden이 겹치면
+   body가 따로 스크롤 영역이 되어, 맨 아래 내용이 하단 탭바 뒤에 남는다. */
+html {
+  /* 입력칸에 초점이 갈 때 하단 탭바·고정 버튼 뒤로 숨지 않게 */
+  scroll-padding-bottom: calc(var(--tabbar-h) + 96px);
+  height: auto;
+  min-height: 100%;
+  background: #e9ecef;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  height: auto;
+  max-width: var(--app-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--soft);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 0 32px rgba(15, 23, 42, 0.08);
+  -webkit-tap-highlight-color: rgba(38, 115, 55, 0.12);
+  overflow-x: clip;
+}
+
+body.has-app-tabbar {
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+}
+
+.app,
+.workarea,
+.workarea main {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.workarea main,
+main {
+  padding: 12px 16px 20px;
+}
+
+.page-content {
+  padding: 0;
+}
+
+/* PC 전용 요소: 휴대폰 화면에서는 쓰지 않는다 */
+.crumb,
+.site-footer,
+.topbar-title,
+.mobile-menu-btn,
+.header-identity,
+#myInfoButton {
+  display: none !important;
+}
+
+/* === 2. 터치 · 입력 크기 === */
+/* iOS는 16px 미만 입력창에 초점이 가면 화면을 확대하므로 입력 글자는 16px로 맞춘다. */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea,
+.ctrl,
+.krds-input,
+.krds-form-select {
+  font-size: 16px !important;
+}
+
+/* 입력칸과 옆 버튼(중복 확인·주소 검색·비밀번호 보기 등)이 같은 높이가 되도록 고정 높이로 맞춘다 */
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+select,
+.ctrl:not(textarea),
+.krds-input:not(textarea),
+.krds-form-select {
+  height: var(--control-h) !important;
+  min-height: var(--control-h) !important;
+  box-sizing: border-box;
+}
+
+.btn,
+.krds-btn,
+a.btn,
+.add-btn,
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h) !important;
+  min-height: var(--control-h) !important;
+  padding-block: 0 !important;
+  box-sizing: border-box;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 목록 위 도구 줄(보기 전환·등록)은 한 단계 작은 높이로 통일 */
+.list-summary-actions .btn,
+.list-summary-actions .btn.xs,
+.diary-view-switch,
+.diary-view-switch button {
+  height: var(--control-sm-h) !important;
+  min-height: var(--control-sm-h) !important;
+}
+
+.diary-view-switch {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.diary-view-switch button {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* 상단바 버튼(로그인·로그아웃·로그인 화면) */
+.header-btn,
+.btn.xs.header-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+  font-size: 13px;
+}
+
+/* === 3. 상단바 · 드로어 · 하단 탭바 · 토스트 === */
+.topbar {
+  height: 52px;
+  min-height: 52px;
+  padding: 0 12px 0 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(180%) blur(8px);
+}
+
+.topbar-brand .brand-wordmark {
+  font-size: 17px;
+}
+
+.header-account {
+  gap: 6px;
+}
+
+.header-account .header-btn {
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
+/* 드로어(더보기)는 화면 폭 안쪽에서 열린다 */
+.sidebar {
+  left: var(--app-gutter);
+}
+
+.sidebar-backdrop.is-open {
+  left: 0;
+  right: 0;
+  max-width: var(--app-max);
+  margin-inline: auto;
+}
+
+.skip-link:not(:focus) {
+  box-shadow: none;
+}
+
+/* 화면 아래 고정 요소는 화면 폭(--app-max) 안에서 가운데 정렬 */
+.app-tabbar,
+.landing-hero-actions {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100%;
+  max-width: var(--app-max);
+  margin-inline: auto !important;
+}
+
+.app-tabbar {
+  position: fixed;
+  bottom: 0;
+  z-index: 1100;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--tabbar-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.app-tabbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 0 4px;
+  border: 0;
+  background: none;
+  color: var(--krds-light-color-text-subtle, #6d7882);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.app-tabbar-item svg {
+  width: 24px;
+  height: 24px;
+}
+
+.app-tabbar-item[aria-current='page'] {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.app-tabbar-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
+}
+
+.notice-toast {
+  left: 0;
+  right: 0;
+  width: calc(100% - 32px);
+  max-width: calc(var(--app-max) - 32px);
+  margin-inline: auto;
+  bottom: calc(16px + var(--safe-bottom));
+  max-width: none;
+  text-align: center;
+}
+
+body.has-app-tabbar .notice-toast {
+  bottom: calc(var(--tabbar-h) + 12px + var(--safe-bottom));
+}
+
+/* === 4. 페이지 머리 · 목록(카드) · 필터 · 페이지네이션 === */
+.pagehead {
+  min-height: 0;
+  margin: 4px 0 12px;
+}
+
+.pagehead h1 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+/* 목록 위 "총 n건 + 등록 버튼" 줄 */
+.list-summary-actions,
+.list-ctrl-actions {
+  gap: 8px;
+}
+
+/* 목록 테이블 → 카드 (td에 data-label은 mobile.js가 붙인다) */
+.tablewrap,
+.table-wrap {
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+table.is-card-table,
+table.is-card-table tbody,
+table.is-card-table tr,
+table.is-card-table td {
+  display: block;
+  width: 100%;
+}
+
+table.is-card-table {
+  min-width: 0 !important;
+  border: 0;
+  border-collapse: separate;
+  background: none;
+}
+
+table.is-card-table colgroup,
+table.is-card-table thead {
+  display: none;
+}
+
+table.is-card-table tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* 카드 안 각 칸: 작은 머리글 아래 값 (2열) */
+table.is-card-table tbody td {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-align: left !important;
+  font-size: 14px;
+  font-weight: 600;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  word-break: keep-all;
+  background: none !important;
+}
+
+table.is-card-table tbody td::before {
+  content: attr(data-label);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 번호 칸은 카드에서 빼고, 제목 칸(mobile.js가 is-title을 붙임)을 카드 맨 위로 */
+table.is-card-table tbody td.is-hidden {
+  display: none;
+}
+
+table.is-card-table tbody td::before {
+  content: attr(data-label);
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* 카드의 제목 칸(이름·날짜)은 크게 */
+table.is-card-table tbody td.is-title {
+  grid-column: 1 / -1;
+  order: -1;
+  padding: 0 0 8px !important;
+  border-bottom: 1px solid var(--soft) !important;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+table.is-card-table tbody td.is-title::before {
+  display: none;
+}
+
+/* 빈 목록 · 오류 행 */
+table.is-card-table tbody td.is-full,
+table.is-card-table tbody td.empty {
+  display: block;
+  grid-column: 1 / -1;
+  padding: 28px 8px;
+  border: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+table.is-card-table tbody td.is-full::before,
+table.is-card-table tbody td.empty::before {
+  display: none;
+}
+
+table.is-card-table tbody tr:has(td.is-full) {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* 카드 전체를 누를 수 있게: 첫 칸 링크를 카드 크기로 넓힌다 */
+table.is-card-table tbody td.is-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+table.is-card-table tbody td.is-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* 필터 접기 (mobile.js) */
+.filter-toggle {
+  display: flex !important;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.filter-toggle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.filter-toggle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s ease;
+}
+
+.filter-toggle[aria-expanded='true']::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.filter-toggle-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+form.list-filter-strip.is-collapsed {
+  display: none !important;
+}
+
+form.list-filter-strip[data-mobile-toggle] {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 12px;
+}
+
+/* 필터 버튼 줄: 어느 목록이든 [초기화 | 검색] 한 줄, 같은 높이 */
+form.list-filter-strip[data-mobile-toggle] .list-filter-actions,
+form.list-filter-strip[data-mobile-toggle] .list-ctrl-actions,
+form.list-filter-strip[data-mobile-toggle] .diary-filter-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+form.list-filter-strip[data-mobile-toggle] .list-filter-actions > button,
+form.list-filter-strip[data-mobile-toggle] .list-ctrl-actions > button,
+form.list-filter-strip[data-mobile-toggle] .diary-filter-actions > button {
+  flex: 1 1 0;
+  order: 1;
+  width: auto;
+  margin: 0;
+}
+
+form.list-filter-strip[data-mobile-toggle] button[type='submit'] {
+  flex-grow: 2;
+  order: 2;
+}
+
+.pagination {
+  gap: 6px;
+  padding: 8px 0 4px;
+}
+
+.pagination button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* === 5. 폼 · 하단 고정 버튼 === */
+.module-input-grid,
+.form-grid,
+.detail-grid {
+  grid-template-columns: 1fr !important;
+}
+
+/* 저장·등록 버튼 줄은 화면 아래(탭바 위)에 붙여 엄지로 누르기 쉽게 */
+.module-form .module-actions,
+.editor-shell .form-actions,
+#planForm .form-actions {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  margin: 12px -14px -14px;
+  padding: 10px 14px calc(10px);
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.97);
+}
+
+.module-form .module-actions > *,
+.editor-shell .form-actions > *,
+#planForm .form-actions > * {
+  flex: 1;
+}
+
+.module-form .module-actions .btn.main,
+.editor-shell .form-actions .btn.main,
+#planForm .form-actions .btn.main {
+  flex: 2;
+}
+
+/* 상세 화면의 목록·삭제·수정 버튼 줄: 화면 폭을 채워 누르기 쉽게 */
+.module-actions,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.module-actions > *,
+.form-actions > * {
+  flex: 1;
+}
+
+.module-actions-left {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.module-actions-left > * {
+  flex: 1;
+}
+
+/* === 6. 화면별 === */
+
+/* 6-1. 홈 */
+.home-quick-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.home-quick-actions .btn {
+  width: 100%;
+}
+
+.home-quick-actions .btn.main {
+  grid-column: 1 / -1;
+  order: -1;
+  min-height: var(--control-h);
+  font-size: 16px;
+}
+
+/* 6-2. 온실 */
+.gh-grid,
+.greenhouse-grid {
+  grid-template-columns: 1fr !important;
+}
+
+/* 6-3. 작기계획 */
+#planForm {
+  padding: 14px;
+}
+
+#planForm fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#planForm .list-filter-strip {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+
+#planForm .list-ctrl-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plan-end-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* 6-4. 재배일지 작성: 작업 카드 */
+.editor-shell {
+  display: flex !important;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.editor-workpanel,
+.task-body,
+.module-scroll,
+.module-form {
+  min-height: 0 !important;
+}
+
+.task-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.task-list-header,
+.task-tools {
+  display: none !important;
+}
+
+.task-card {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.task-card .task-summary {
+  display: grid !important;
+  grid-template-columns: auto auto 1fr var(--touch);
+  grid-template-areas:
+    'title title title trash'
+    'time type status trash';
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 64px;
+  padding: 10px 6px 10px 14px;
+}
+
+.task-card .task-title {
+  grid-area: title;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.task-card .summary-time {
+  grid-area: time;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-card .summary-type {
+  grid-area: type;
+  color: var(--muted);
+}
+
+.task-card .summary-status {
+  grid-area: status;
+  justify-self: start;
+}
+
+.task-card .trash {
+  grid-area: trash;
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.task-card .task-detail {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.task-card .task-detail .field.wide {
+  grid-column: 1 / -1;
+}
+
+.add-btn {
+  width: 100%;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 6-5. 재배일지 상세 · 목록 */
+.summary-strip {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+/* 재배일지 작성: 작기계획·작업일·생육단계는 한 줄에 하나 */
+.summary-detail {
+  grid-template-columns: 1fr !important;
+}
+
+.summary-detail .ctrl,
+.summary-detail select {
+  width: 100%;
+}
+
+/* 작업이 아직 없으면 빈 목록 상자를 숨기고 "작업내용 추가" 버튼만 보인다 */
+.task-scroll:has(#taskList:empty) {
+  display: none !important;
+}
+
+.detail-list {
+  max-height: none !important;
+}
+
+.detail-task .t-row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.detail-task .t-row strong {
+  flex: 1 0 100%;
+  font-size: 16px;
+}
+
+.detail-task .t-row span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 6-6. 내정보: 탭은 가로로 밀어서 */
+.profile-tabbar {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* === 7. 랜딩 · 로그인 · 회원가입 === */
+.landing-shell {
+  padding-bottom: calc(84px + var(--safe-bottom));
+}
+
+.landing-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(180%) blur(8px);
+}
+
+.landing-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 16px;
+}
+
+.landing-brand > span:not(.brand-lockup) {
+  display: none;
+}
+
+.landing-top-actions .btn.main {
+  display: none;
+}
+
+.landing-top-actions .header-btn {
+  border-radius: 999px;
+}
+
+.landing-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 16px 24px;
+}
+
+.landing-hero {
+  display: flex !important;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 18px 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.landing-hero-copy h1 {
+  margin: 10px 0 8px;
+  font-size: 26px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+.landing-hero-copy p {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* 히어로 안 버튼은 화면 아래 고정 버튼으로 대신한다 */
+.landing-hero-actions {
+  position: fixed;
+  bottom: 0;
+  z-index: 60;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.landing-hero-actions .btn {
+  width: 100%;
+  font-size: 16px;
+}
+
+.landing-hero-actions .btn:not(.main) {
+  order: -1;
+}
+
+.landing-hero-visual {
+  margin: 0 -18px;
+}
+
+.landing-hero-photo {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.landing-features {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px;
+}
+
+.landing-feature-card {
+  padding: 16px 14px;
+  border-radius: 16px;
+}
+
+.landing-feature-card p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.landing-card-title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.landing-steps-box {
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.landing-steps {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.landing-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+/* 로그인 · 회원가입 */
+.signed-out-page,
+.signup-shell {
+  padding: 0;
+}
+
+.login-form .krds-btn,
+.login-form button[type='submit'],
+.signup-actions .krds-btn {
+  width: 100%;
+  font-size: 16px;
+}
+
+.signup-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.98);
+}
+
+/* 오류·안내가 없을 때 빈 줄을 남기지 않는다 */
+.auth-feedback:empty {
+  display: none;
+}
+
+.signup-form-grid {
+  gap: 14px !important;
+}
+
+/* 회원가입 선택 항목 접기 (signup.html의 <details>) */
+.signup-optional {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.signup-optional > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding-block: 10px;
+}
+
+.signup-optional > summary::-webkit-details-marker {
+  display: none;
+}
+
+.signup-optional > summary small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.signup-optional[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.signup-optional-body {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px 16px;
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
+}
+
+/* 재배일지 작성: 진행 중인 작기가 없거나 불러오기에 실패했을 때의 안내
+ * (components.css가 좁은 화면에서 .pagehead p를 숨겨서, 예전에는 이 안내가 보이지 않았다) */
+.page-content:has(#formLoadErrorMsg:not(.hidden)) .pagehead {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+#formLoadErrorMsg:not(.hidden) {
+  display: block;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--krds-light-color-border-danger-light, #f7afa1);
+  border-radius: 12px;
+  background: #fff6f4;
+  color: var(--krds-light-color-text-danger, #bd2c0f);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#goPlans:not(.hidden) {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+}
+
+#returnList:not(.hidden) {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* === 8. 숨김 처리 우선 ===
+ * 위에서 display를 !important로 바꾼 요소(.editor-shell 등)도 JS가 .hidden·hidden을 붙이면 숨겨져야 한다.
+ * 같은 우선순위에서는 나중 규칙이 이기므로 파일 맨 끝에 둔다. */
+.hidden,
+[hidden] {
+  display: none !important;
+}

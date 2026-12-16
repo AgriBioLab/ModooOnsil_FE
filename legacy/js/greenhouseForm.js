@@ -178,6 +178,28 @@
 
   // === 3. 페이지 초기화 ===
 
+  // 등록 면적 자동 계산: 폭 × 길이 × 동 수. 사용자가 면적을 직접 고치면 그 뒤로는 덮어쓰지 않는다.
+  function bindAreaAutoFill() {
+    const area = document.getElementById('ghArea');
+    if (!area) return;
+    let edited = area.value !== '';
+    area.addEventListener('input', () => {
+      edited = area.value !== '';
+    });
+    const fill = () => {
+      if (edited) return;
+      const width = Number(document.getElementById('ghWidth')?.value);
+      const length = Number(document.getElementById('ghLength')?.value);
+      const count = Number(document.getElementById('ghCount')?.value || 1);
+      area.value = width > 0 && length > 0 && count > 0
+        ? String(Math.round(width * length * count * 100) / 100)
+        : '';
+    };
+    for (const id of ['ghWidth', 'ghLength', 'ghCount']) {
+      document.getElementById(id)?.addEventListener('input', fill);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     const member = await currentMember();
     if (!member) {
@@ -199,6 +221,7 @@
     if (isEdit) {
       await loadExistingGreenhouse(greenhouseId);
     }
+    bindAreaAutoFill();
 
     document.getElementById('ghImageUrl')?.addEventListener('input', event => {
       updatePhotoPreview(event.target.value.trim());
