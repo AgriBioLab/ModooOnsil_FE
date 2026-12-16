@@ -147,10 +147,9 @@
   object-fit: cover;
 }
 
-@media (max-width: 900px) {
-  .gh-detail-layout {
-    grid-template-columns: 1fr;
-  }
+/* (모바일 전용) 예전 @media (max-width: 900px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.gh-detail-layout {
+  grid-template-columns: 1fr;
 }
 
 .gh-delete-confirm {

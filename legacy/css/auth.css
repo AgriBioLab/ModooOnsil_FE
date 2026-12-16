@@ -289,31 +289,29 @@
   font-weight: 700;
 }
 
-@media (max-width: 720px) {
-  .signup-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .signup-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 14px 18px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 720px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.signup-form-grid {
+  grid-template-columns: 1fr;
 }
 
-@media (max-width: 600px) {
-  .signup-panel .panel-head,
-  .signup-panel .panel-body,
-  .signed-out-card {
-    padding: 16px;
-  }
+.signup-footer {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 18px;
+}
 
-  .signup-container h1,
-  .signed-out-card h1 {
-    font-size: 24px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 600px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.signup-panel .panel-head,
+.signup-panel .panel-body,
+.signed-out-card {
+  padding: 16px;
+}
 
-  .signup-panel .profile-facts {
-    grid-template-columns: 110px 1fr;
-  }
+.signup-container h1,
+.signed-out-card h1 {
+  font-size: 24px;
+}
+
+.signup-panel .profile-facts {
+  grid-template-columns: 110px 1fr;
 }

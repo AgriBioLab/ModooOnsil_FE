@@ -230,39 +230,37 @@
 }
 
 /* === 3. 대시보드 반응형 === */
-@media (max-width: 1120px) {
-  .home-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .home-grid {
-    grid-template-columns: 1fr;
-  }
+/* (모바일 전용) 예전 @media (max-width: 1120px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.home-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-grid {
+  grid-template-columns: 1fr;
 }
 
-@media (max-width: 640px) {
-  .pagehead {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .home-cert-banner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .home-kpis {
-    grid-template-columns: 1fr;
-  }
-  .home-cycle-head {
-    flex-direction: column;
-  }
-  .home-sensor-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .home-quick-actions .btn.xs,
-  .home-cycle-head .btn.xs,
-  .home-scroll .panel-head .btn.xs {
-    min-height: 40px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 640px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.pagehead {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.home-cert-banner {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.home-kpis {
+  grid-template-columns: 1fr;
+}
+.home-cycle-head {
+  flex-direction: column;
+}
+.home-sensor-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-quick-actions .btn.xs,
+.home-cycle-head .btn.xs,
+.home-scroll .panel-head .btn.xs {
+  min-height: 40px;
 }
 
 /* === 4. 랜딩 페이지(비로그인) === */
@@ -530,43 +528,41 @@
 }
 
 /* === 5. 랜딩 페이지 반응형 === */
-@media (max-width: 960px) {
-  .landing-hero {
-    grid-template-columns: 1fr;
-    padding: 28px 24px;
-  }
-  .landing-features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .landing-steps {
-    grid-template-columns: 1fr;
-  }
+/* (모바일 전용) 예전 @media (max-width: 960px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.landing-hero {
+  grid-template-columns: 1fr;
+  padding: 28px 24px;
+}
+.landing-features {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.landing-steps {
+  grid-template-columns: 1fr;
 }
 
-@media (max-width: 640px) {
-  .landing-topbar-inner,
-  .landing-footer-inner,
-  .landing-main {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .landing-hero {
-    padding: 24px 20px;
-  }
-  .landing-hero h1 {
-    font-size: 24px;
-  }
-  .landing-features {
-    grid-template-columns: 1fr;
-  }
-  .landing-footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-  .landing-top-actions .btn.xs {
-    min-height: 40px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 640px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.landing-topbar-inner,
+.landing-footer-inner,
+.landing-main {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.landing-hero {
+  padding: 24px 20px;
+}
+.landing-hero h1 {
+  font-size: 24px;
+}
+.landing-features {
+  grid-template-columns: 1fr;
+}
+.landing-footer-inner {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.landing-top-actions .btn.xs {
+  min-height: 40px;
 }
 
 .home-empty-cycle {

@@ -205,65 +205,63 @@
   border-color: var(--krds-light-color-border-danger);
 }
 
-@media (max-width: 840px) {
-  .profile-tab-panel .profile-facts {
-    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
-  }
-  .profile-tab-panel .profile-facts dd:nth-of-type(odd) {
-    border-right: 0;
-  }
-  .profile-tab-panel .profile-facts dt:nth-last-of-type(2),
-  .profile-tab-panel .profile-facts dd:nth-last-of-type(2) {
-    border-bottom: 1px solid var(--line);
-  }
-  #certRequestForm.profile-form-narrow,
-  #passwordForm.profile-form-narrow,
-  .profile-form .profile-form-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #passwordForm .field:first-child {
-    max-width: 100%;
-  }
-  #certRequestForm .profile-form-actions {
-    padding-top: 0;
-  }
+/* (모바일 전용) 예전 @media (max-width: 840px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.profile-tab-panel .profile-facts {
+  grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+}
+.profile-tab-panel .profile-facts dd:nth-of-type(odd) {
+  border-right: 0;
+}
+.profile-tab-panel .profile-facts dt:nth-last-of-type(2),
+.profile-tab-panel .profile-facts dd:nth-last-of-type(2) {
+  border-bottom: 1px solid var(--line);
+}
+#certRequestForm.profile-form-narrow,
+#passwordForm.profile-form-narrow,
+.profile-form .profile-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#passwordForm .field:first-child {
+  max-width: 100%;
+}
+#certRequestForm .profile-form-actions {
+  padding-top: 0;
 }
 
-@media (max-width: 600px) {
-  .profile-page .pagehead h1 {
-    font-size: 24px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 600px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.profile-page .pagehead h1 {
+  font-size: 24px;
+}
 
-  .profile-page .profile-summary-card,
-  .profile-tab-panel .panel-head,
-  .profile-tab-panel .panel-body {
-    padding: 12px 16px;
-  }
+.profile-page .profile-summary-card,
+.profile-tab-panel .panel-head,
+.profile-tab-panel .panel-body {
+  padding: 12px 16px;
+}
 
-  .profile-tab-panel .profile-facts {
-    grid-template-columns: minmax(0, 108px) minmax(0, 1fr);
-  }
+.profile-tab-panel .profile-facts {
+  grid-template-columns: minmax(0, 108px) minmax(0, 1fr);
+}
 
-  .profile-tab-panel .profile-facts dd:nth-of-type(odd) {
-    border-right: 0;
-  }
+.profile-tab-panel .profile-facts dd:nth-of-type(odd) {
+  border-right: 0;
+}
 
-  .profile-tab-panel .profile-facts dt:nth-of-type(odd):nth-last-of-type(2),
-  .profile-tab-panel .profile-facts dd:nth-of-type(odd):nth-last-of-type(2) {
-    border-bottom: 1px solid var(--line);
-  }
+.profile-tab-panel .profile-facts dt:nth-of-type(odd):nth-last-of-type(2),
+.profile-tab-panel .profile-facts dd:nth-of-type(odd):nth-last-of-type(2) {
+  border-bottom: 1px solid var(--line);
+}
 
-  .profile-tab-panel .profile-facts dt,
-  .profile-tab-panel .profile-facts dd {
-    padding: 10px 12px;
-  }
+.profile-tab-panel .profile-facts dt,
+.profile-tab-panel .profile-facts dd {
+  padding: 10px 12px;
+}
 
-  .profile-tab-panel .btn,
-  .profile-form .ctrl {
-    min-height: 44px;
-  }
+.profile-tab-panel .btn,
+.profile-form .ctrl {
+  min-height: 44px;
+}
 
-  .profile-form .ctrl {
-    font-size: 16px;
-  }
+.profile-form .ctrl {
+  font-size: 16px;
 }

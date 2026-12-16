@@ -405,80 +405,77 @@
 }
 
 /* === 4. 달력 · 목록 반응형 === */
-@media (max-width: 1200px) {
-  .diary-filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* (모바일 전용) 예전 @media (max-width: 1200px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.diary-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-@media (max-width: 1100px) {
-  .diary-calendar-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .diary-day-tasks {
-    max-height: none;
-    overflow: visible;
-  }
+/* (모바일 전용) 예전 @media (max-width: 1100px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.diary-calendar-layout {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-@media (max-width: 600px) {
-  .diary-page-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
+.diary-day-tasks {
+  max-height: none;
+  overflow: visible;
+}
 
-  .diary-page-actions > .btn {
-    padding: 6px 10px;
-    font-size: 12px;
-  }
+/* (모바일 전용) 예전 @media (max-width: 600px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+.diary-page-actions {
+  width: 100%;
+  justify-content: space-between;
+}
 
-  .diary-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px;
-  }
+.diary-page-actions > .btn {
+  padding: 6px 10px;
+  font-size: 12px;
+}
 
-  .diary-filter-actions {
-    justify-content: flex-end;
-    gap: 4px;
-  }
+.diary-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
 
-  .diary-month-navigation h2,
-  .diary-day-heading h2 {
-    font-size: 18px;
-  }
+.diary-filter-actions {
+  justify-content: flex-end;
+  gap: 4px;
+}
 
-  .diary-calendar-toolbar {
-    padding: 14px 10px 10px;
-  }
+.diary-month-navigation h2,
+.diary-day-heading h2 {
+  font-size: 18px;
+}
 
-  .diary-month-navigation {
-    gap: 6px;
-  }
+.diary-calendar-toolbar {
+  padding: 14px 10px 10px;
+}
 
-  .diary-month-summary {
-    padding: 0 12px 12px;
-    font-size: 11px;
-  }
+.diary-month-navigation {
+  gap: 6px;
+}
 
-  .diary-calendar-day {
-    min-height: 82px;
-    gap: 3px;
-    padding: 5px 4px;
-  }
+.diary-month-summary {
+  padding: 0 12px 12px;
+  font-size: 11px;
+}
 
-  .diary-day-previews .diary-type-badge {
-    padding-inline: 2px;
-  }
+.diary-calendar-day {
+  min-height: 82px;
+  gap: 3px;
+  padding: 5px 4px;
+}
 
-  .diary-day-count {
-    position: static;
-  }
+.diary-day-previews .diary-type-badge {
+  padding-inline: 2px;
+}
 
-  .diary-day-heading {
-    padding: 16px;
-  }
+.diary-day-count {
+  position: static;
+}
+
+.diary-day-heading {
+  padding: 16px;
 }
 
 /* === 5. 재배일지 등록 · 수정 · 상세 에디터 === */

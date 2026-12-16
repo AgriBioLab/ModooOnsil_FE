@@ -88,7 +88,8 @@
       document.body.appendChild(backdrop);
     }
 
-    const mobileQuery = window.matchMedia('(max-width: 1023px)');
+    // 모바일 전용 서비스: 화면 폭과 관계없이 사이드바는 항상 드로어(하단 탭바의 "더보기")로 동작한다.
+    const mobileQuery = window.matchMedia('all');
     let isOpen = false;
 
     const getFocusableElements = () =>
