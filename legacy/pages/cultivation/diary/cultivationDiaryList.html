@@ -12,12 +12,12 @@
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
       <script src="/js/common.js?v=20261216-mobile" defer></script>
 
-    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
+    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261217-card-preview" />
     <script src="/js/date-picker.js" defer></script>
-    <script src="/js/cultivationDiary.js?v=20261215-jwt" defer></script>
+    <script src="/js/cultivationDiary.js?v=20261217-card-preview" defer></script>
     <meta name="theme-color" content="#267337" />
     <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js" defer></script>
+    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
   </head>
 
   <body data-page="list" data-route="/cultivation-diaries" data-route-key="diary">
@@ -201,7 +201,7 @@
 
           <div class="page-content" id="main" tabindex="-1">
             <div id="diaryList">
-  <div class="pagehead"><div><h1>재배일지작업 목록</h1></div></div>
+  <div class="pagehead"><div><h1>재배일지작업 목록</h1></div><a class="btn main diary-list-create" href="/cultivation-diaries/new">+ 일지 등록</a></div>
   <section class="panel list-section" aria-label="재배일지작업 목록">
     <form id="diaryFilters" class="list-filter-strip" method="get" action="/cultivation-diaries">
       <label class="list-ctrl-field"><span>작기계획명</span>
@@ -239,8 +239,7 @@
           <button type="button" id="viewListBtn" aria-pressed="true">목록</button>
           <button type="button" id="viewCalendarBtn" aria-pressed="false">달력</button>
         </div>
-        <a class="btn main xs" href="/cultivation-diaries/new">+ 재배일지작업 등록</a>
-      </div>
+              </div>
     </div>
     <div id="diaryTableWrap" class="tablewrap">
       <table class="data-table diary-table">

@@ -12,11 +12,11 @@
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
       <script src="/js/common.js?v=20261216-mobile" defer></script>
 
-    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
-    <script src="/js/cultivationDiary.js?v=20261215-jwt" defer></script>
+    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261217-detail-actions" />
+    <script src="/js/cultivationDiary.js?v=20261217-card-preview" defer></script>
     <meta name="theme-color" content="#267337" />
     <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js" defer></script>
+    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
   </head>
 
   <body data-page="detail" data-route="/cultivation-diaries" data-route-key="diary">
@@ -251,14 +251,7 @@
                 </div>
 
                 <div class="task-body">
-                  <div class="task-list-header detail-task-header">
-                    <span>작업명</span>
-                    <span>작업시간</span>
-                    <span>작업유형</span>
-                    <span>상태</span>
-                  </div>
-
-                  <div class="task-scroll detail-list" id="detailTaskList">
+                  <div class="diary-task-browser" id="detailTaskList">
                     <p class="empty">작업내용을 불러오는 중입니다.</p>
                   </div>
 
@@ -268,10 +261,8 @@
                     <button type="button" class="btn main" id="detailDeleteOk">삭제 확인</button>
                   </div>
 
-                  <div class="form-actions">
-                    <div class="module-actions-left">
-                      <a class="btn" id="detailBack" href="/cultivation-diaries">목록</a>
-                    </div>
+                  <div class="form-actions diary-detail-actions">
+                    <a class="btn" id="detailBack" href="/cultivation-diaries">목록</a>
                     <button type="button" class="btn" id="detailDelete">삭제</button>
                     <a class="btn main" id="detailEdit" href="#" data-href="/cultivation-diaries/{id}/edit">수정</a>
                   </div>

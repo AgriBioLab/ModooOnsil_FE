@@ -12,12 +12,13 @@
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
       <script src="/js/common.js?v=20261216-mobile" defer></script>
 
-    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261120-badges" />
+    <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261217-work-heading" />
     <script src="/js/date-picker.js" defer></script>
-    <script src="/js/cultivationDiary.js?v=20261216-mobile" defer></script>
+    <script src="/js/diaryVoice.js?v=3" defer></script>
+    <script src="/js/cultivationDiary.js?v=20261217-voice-ui-only" defer></script>
     <meta name="theme-color" content="#267337" />
     <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js" defer></script>
+    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
   </head>
 
   <body data-page="create" data-page-edit="edit" data-route="/cultivation-diaries" data-route-key="diary">
@@ -206,7 +207,7 @@
                 <h1 data-edit-text="재배일지작업 수정">재배일지작업 등록</h1>
                 <p id="formLoadErrorMsg" class="hidden"></p>
               </div>
-              <a class="btn main hidden" id="goPlans" href="/cultivation-plans">작기계획에서 작기 시작하기</a>
+              <a class="btn main hidden" id="goPlans" href="/cultivation-plans">작기계획 확인하기</a>
               <a class="backlink hidden" id="returnList" href="/cultivation-diaries">← 재배일지작업 목록으로</a>
             </div>
 
@@ -232,7 +233,7 @@
                     <span class="summary-value" id="summaryDate">—</span>
                   </div>
                   <div class="summary-fact">
-                    <span>실제 생육단계</span>
+                    <span>현재 생육단계</span>
                     <span class="summary-value" id="summaryStage">—</span>
                   </div>
                 </div>
@@ -248,9 +249,9 @@
                     <div id="workDateControl"></div>
                   </div>
 
-                  <div class="stage-group" aria-label="실제 생육단계">
+                  <div class="stage-group" aria-label="현재 생육단계">
                     <div class="field">
-                      <label for="stageId">해당 날짜의 실제 생육단계 <span class="required">*</span></label>
+                      <label for="stageId">현재 생육단계 <span class="required">*</span></label>
                       <select class="ctrl" id="stageId"></select>
                     </div>
                   </div>
@@ -272,26 +273,24 @@
 
               <!-- 우측 작업내용 패널 -->
               <section class="panel editor-workpanel">
-                <div class="panel-head">
-                  <p class="panel-title">작업내용</p>
-                  <span class="counter" id="taskTotal">0건</span>
+                <div class="panel-head diary-work-header">
+                  <div class="diary-work-heading">
+                    <p class="panel-title">작업내용</p>
+                    <span class="counter"><span id="taskTotal">0건</span> · <span id="taskPhotoTotal">사진 0/10장</span></span>
+                  </div>
+                  <div class="diary-voice-heading">
+                    <button class="btn" id="openDiaryVoice" type="button" hidden>AI 음성으로 작성</button>
+                    <button class="btn" id="openDiaryTemplates" type="button">템플릿 불러오기</button>
+                  </div>
                 </div>
 
                 <div class="task-body">
+
                   <div class="task-tools">
                     <span class="muted small">작업시간 오름차순</span>
                   </div>
 
-                  <div class="task-scroll" id="tasksScroll">
-                    <div class="task-list-header">
-                      <span>작업명</span>
-                      <span>작업시간</span>
-                      <span>작업유형</span>
-                      <span>작업상태</span>
-                      <span></span>
-                    </div>
-                    <div id="taskList"></div>
-                  </div>
+                  <div id="taskList"></div>
 
                   <button class="add-btn" id="addTask" type="button">+ 작업내용 추가</button>
 
@@ -302,6 +301,28 @@
                 </div>
               </section>
             </form>
+            <dialog class="diary-template-panel panel" id="diaryTemplates" aria-labelledby="diaryTemplateTitle">
+              <div class="diary-template-header">
+                <h2 id="diaryTemplateTitle">작업 템플릿</h2>
+                <div class="diary-template-header-actions">
+                  <button class="btn main diary-template-add" type="button" hidden>템플릿 추가</button>
+                  <button class="btn diary-template-close" type="button">닫기</button>
+                </div>
+              </div>
+              <div class="diary-template-body"></div>
+            </dialog>
+            <dialog class="diary-template-panel diary-template-confirm panel" id="diaryTemplateConfirm" aria-labelledby="diaryTemplateConfirmTitle" aria-describedby="diaryTemplateConfirmMessage">
+              <div class="diary-template-header">
+                <h2 id="diaryTemplateConfirmTitle"></h2>
+                <form method="dialog"><button class="btn" value="cancel">닫기</button></form>
+              </div>
+              <p id="diaryTemplateConfirmMessage"></p>
+              <p class="muted" id="diaryTemplateConfirmHint" hidden></p>
+              <form class="diary-confirm-actions" method="dialog">
+                <button class="btn" value="cancel" autofocus>취소</button>
+                <button class="btn diary-template-delete" id="diaryTemplateConfirmAction" value="confirm"></button>
+              </form>
+            </dialog>
           </div>
         </main>
 
@@ -319,24 +340,29 @@
       role="status"
       aria-live="polite"></div>
 
+
+
+    <dialog class="diary-template-panel panel" id="diaryVoiceSheet" aria-labelledby="diaryVoiceTitle">
+      <div class="diary-template-header">
+        <h2 id="diaryVoiceTitle">AI 음성 작성</h2>
+        <button class="btn" type="button" data-voice-close>닫기</button>
+      </div>
+      <div data-voice-body></div>
+    </dialog>
+
     <!-- 작업 카드 동적 추가용 템플릿 -->
     <template id="diaryTaskCardTemplate">
       <article class="task-card" data-taskid="">
-        <div class="task-summary">
-          <span class="task-title title-text">새 작업</span>
-          <span class="summary-time">09:00</span>
-          <span class="summary-type">관수</span>
-          <span class="krds-badge bg-light-gray summary-status">미완료</span>
-          <button class="trash" type="button" data-remove="" aria-label="새 작업 삭제" title="삭제">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M10 4h4M7 7l1 13h8l1-13M10 11v6M14 11v6" />
-            </svg>
-          </button>
-        </div>
-
         <div class="task-detail">
           <div class="field wide">
-            <label>작업명 *</label>
+            <div class="diary-task-name-head">
+              <label>작업명 *</label>
+              <button class="trash" type="button" data-remove="" aria-label="새 작업 삭제" title="작업 삭제">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M10 4h4M7 7l1 13h8l1-13M10 11v6M14 11v6" />
+                </svg>
+              </button>
+            </div>
             <input class="ctrl compact-input t-name" maxlength="100" placeholder="작업명" />
           </div>
           <div class="field">
@@ -356,14 +382,29 @@
           <div class="field">
             <label>작업상태 *</label>
             <select class="ctrl t-status">
+              <option value="">선택</option>
               <option value="완료">완료</option>
               <option value="미완료">미완료</option>
             </select>
           </div>
           <div class="field wide">
             <label>작업내용</label>
-            <textarea class="ctrl t-content" rows="2" placeholder="작업 내용을 입력하세요"></textarea>
+            <textarea class="ctrl t-content" rows="2" maxlength="300" placeholder="작업 내용을 입력하세요"></textarea>
+            <span class="diary-content-count"></span>
           </div>
+          <div class="field wide diary-template-save-row">
+            <button class="btn diary-template-save" type="button">템플릿으로 저장</button>
+          </div>
+          <section class="field wide diary-photo-editor">
+            <div class="diary-photo-heading"><strong>작업 사진</strong><span class="diary-photo-count"></span></div>
+            <div class="diary-photo-preview"></div>
+            <p class="diary-photo-warning" role="alert"></p>
+            <div class="diary-photo-actions">
+              <button class="btn" type="button" data-photo-picker="capture">촬영하기</button><input type="file" accept="image/*" capture="environment" data-photo-input="capture" hidden />
+              <button class="btn" type="button" data-photo-picker="library">불러오기</button><input type="file" accept="image/*" multiple data-photo-input="library" hidden />
+              <button class="btn diary-photo-remove" type="button" hidden>사진 삭제</button>
+            </div>
+          </section>
         </div>
       </article>
     </template>
