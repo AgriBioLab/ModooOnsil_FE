@@ -310,7 +310,7 @@
       showError();
       fieldset.disabled = true;
       try {
-        const saved = await request(editing ? planApi : api, editing ? 'PATCH' : 'POST', {
+        const saved = await request(editing ? planApi : api, editing ? 'PUT' : 'POST', {
           planName: planName.trim(),
           greenhouseId: Number(greenhouseId),
           standardId: Number(standardId),
