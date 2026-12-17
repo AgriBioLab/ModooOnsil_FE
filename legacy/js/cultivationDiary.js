@@ -17,12 +17,15 @@
   const datePicker = window.ModooDatePicker || {};
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
   const API_BASE = '/api/cultivation-diaries';
+  const TASK_CONTENT_LIMIT = 300;
+  const taskContentError = `작업내용은 최대 ${TASK_CONTENT_LIMIT}자까지 입력할 수 있습니다.`;
 
   let workingTasks = [];
   let editDiary = null;
   let activePlans = [];
   let stageOptions = null;
   let listRequestSeq = 0;
+  let previewObserver;
   let stageRequestSeq = 0;
 
   // === 1. 공통 유틸 · API 요청 ===
@@ -31,7 +34,6 @@
   const timeSort = (a, b) =>
     timeOf(a).localeCompare(timeOf(b)) || (a.taskId || '').localeCompare(b.taskId || '');
   const makeStarted = (date, time) => `${date}T${time}:00`;
-  const taskTone = status => (status === '완료' ? 'bg-light-success' : 'bg-light-gray');
 
   function toReason(value) {
     if (typeof value === 'string') return value.trim();
@@ -111,6 +113,7 @@
     const tbody = document.getElementById('diaryRows');
     if (!totalEl || !tbody) return;
 
+    previewObserver?.disconnect();
     totalEl.textContent = String(total);
     if (!rows.length) {
       tbody.innerHTML = '<tr><td class="empty" colspan="8">조회 결과가 없습니다.</td></tr>';
@@ -119,21 +122,54 @@
 
     tbody.innerHTML = rows
       .map((diary, index) => {
+        const photoCount = Array.isArray(diary.tasks) ? diary.tasks.reduce((sum, task) => sum + (task.photos?.length || 0), 0) : diary.photoCount;
         const detailHref = `/cultivation-diaries/${encodeURIComponent(diary.diaryId)}`;
         return `
           <tr>
             <td class="row-index">${total - (page - 1) * size - index}</td>
-            <td><a class="linkbtn" href="${escapeHtml(detailHref)}">${escapeHtml(diary.workedAt?.slice(0, 10))}</a></td>
+            <td><a class="linkbtn diary-card-link" href="${escapeHtml(detailHref)}" aria-label="${escapeHtml(diary.workedAt?.slice(0, 10))} ${escapeHtml(diary.planName)} 일지 상세">${escapeHtml(diary.workedAt?.slice(0, 10))}</a></td>
             <td>${escapeHtml(diary.greenhouseName)}</td>
             <td>${escapeHtml(diary.cropName)}</td>
             <td>${escapeHtml(diary.varietyName)}</td>
-            <td>${escapeHtml(diary.planName)}</td>
+            <td class="diary-card-plan">${escapeHtml(diary.planName)}</td>
             <td>${escapeHtml(diary.growthStage || '-')}</td>
-            <td class="tnum">${escapeHtml(diary.taskCount)} / ${escapeHtml(diary.incompleteTaskCount)}</td>
+            <td class="tnum">
+              <p class="diary-card-preview" data-diary-id="${escapeHtml(diary.diaryId)}" hidden></p>
+              <span>작업 ${escapeHtml(diary.taskCount)}건 · 미완료 ${escapeHtml(diary.incompleteTaskCount)}건${Number.isFinite(photoCount) ? ` · 사진 ${photoCount}장` : ''}</span>
+            </td>
           </tr>
         `;
       })
       .join('');
+    observeDiaryPreviews(tbody);
+  }
+
+  function observeDiaryPreviews(tbody) {
+    const previews = tbody.querySelectorAll('.diary-card-preview');
+    async function populate(preview) {
+      try {
+        const { tasks } = await fetchDetail(preview.dataset.diaryId);
+        const first = [...tasks].sort(timeSort)[0];
+        if (!first || !preview.isConnected) return;
+        const content = first.content.trim().replace(/\s+/g, ' ');
+        preview.textContent = [first.name, content].filter(Boolean).join(' · ');
+        preview.hidden = !preview.textContent;
+      } catch {
+        // The listing remains usable when an individual preview is unavailable.
+      }
+    }
+    if (!('IntersectionObserver' in window)) {
+      previews.forEach(populate);
+      return;
+    }
+    previewObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        populate(entry.target.querySelector('.diary-card-preview'));
+      }
+    });
+    previews.forEach(preview => previewObserver.observe(preview.closest('tr')));
   }
 
   async function loadList(filters, page = 1) {
@@ -486,6 +522,95 @@
     };
   }
 
+  function renderTaskBrowser(container, tasks) {
+    if (!tasks.length) {
+      container.innerHTML = '<p class="empty">등록된 작업내용이 없습니다.</p>';
+      return;
+    }
+    const ordered = [...tasks].sort(timeSort);
+    container.innerHTML = `
+      <details class="diary-task-switch" ${ordered.length === 1 ? 'hidden' : ''}>
+        <summary></summary>
+        <div class="diary-task-picker" role="group" aria-label="작업 선택"></div>
+      </details>
+      <article class="diary-task-view" id="selectedDiaryTask"></article>`;
+    const switcher = container.firstElementChild;
+    const summary = switcher.querySelector('summary');
+    const picker = switcher.querySelector('.diary-task-picker');
+    const view = container.lastElementChild;
+    const buttons = ordered.map((task, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-controls', view.id);
+      button.innerHTML = `<strong>${escapeHtml(task.name)}</strong><span>${escapeHtml(timeOf(task))} · ${escapeHtml(task.type)}</span>`;
+      button.addEventListener('click', () => {
+        select(index);
+        switcher.open = false;
+        summary.focus();
+      });
+      picker.append(button);
+      return button;
+    });
+    function select(index) {
+      const task = ordered[index];
+      summary.textContent = `작업 ${index + 1}/${ordered.length} · ${task.name}`;
+      buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+      view.innerHTML = `<div class="diary-task-copy">
+        <h3>${escapeHtml(task.name)}</h3>
+        <p>${escapeHtml(timeOf(task))} · ${escapeHtml(task.type)} · ${escapeHtml(task.status)}</p>
+        <p class="diary-task-text">${escapeHtml(task.content || '—')}</p>
+      </div>`;
+      renderTaskPhotos(view, task.photos, task.name);
+    }
+    select(0);
+  }
+
+  function renderTaskPhotos(container, photos, taskName, initialIndex = 0) {
+    if (!photos?.length) return;
+    const gallery = document.createElement('div');
+    gallery.className = 'diary-photo-gallery';
+    gallery.innerHTML = `<div class="diary-photo-frame"><img /></div>
+      <div class="diary-photo-navigation">
+        <button class="btn" type="button" aria-label="이전 사진">‹</button>
+        <p aria-live="polite"></p>
+        <button class="btn" type="button" aria-label="다음 사진">›</button>
+      </div>`;
+    const [previous, next] = gallery.querySelectorAll('button');
+    const image = gallery.querySelector('img');
+    const counter = gallery.querySelector('p');
+    let index = initialIndex;
+    function show(step) {
+      index = (index + step + photos.length) % photos.length;
+      image.src = photos[index];
+      image.alt = `${taskName} 작업 사진 ${index + 1}`;
+      counter.textContent = `${index + 1} / ${photos.length}`;
+      gallery.dataset.photoIndex = String(index);
+    }
+    previous.hidden = next.hidden = photos.length === 1;
+    previous.addEventListener('click', () => show(-1));
+    next.addEventListener('click', () => show(1));
+    if (photos.length > 1) {
+      let start;
+      const frame = image.parentElement;
+      frame.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : null;
+      }, { passive: true });
+      frame.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+      frame.addEventListener('touchend', event => {
+        const origin = start;
+        start = null;
+        const end = event.changedTouches[0];
+        if (!origin || !end || end.identifier !== origin.identifier || event.touches.length) return;
+        const horizontal = end.clientX - origin.clientX;
+        const vertical = end.clientY - origin.clientY;
+        if (Math.abs(horizontal) < 44 || Math.abs(horizontal) <= Math.abs(vertical) * 1.5) return;
+        show(horizontal < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    show(0);
+    container.append(gallery);
+  }
+
   function showDetailError(message) {
     const errorEl = document.getElementById('detailErrorMsg');
     const returnLink = document.getElementById('returnList');
@@ -535,26 +660,7 @@
     }
 
     const taskListEl = document.getElementById('detailTaskList');
-    if (taskListEl) {
-      taskListEl.innerHTML = diary.tasks.length
-        ? [...diary.tasks]
-            .sort(timeSort)
-            .map(
-              task => `
-                <article class="detail-task">
-                  <div class="t-row">
-                    <strong>${escapeHtml(task.name)}</strong>
-                    <span>${escapeHtml(timeOf(task))}</span>
-                    <span>${escapeHtml(task.type)}</span>
-                    <span>${escapeHtml(task.status)}</span>
-                  </div>
-                  <div class="details-content">${escapeHtml(task.content || '—')}</div>
-                </article>
-              `
-            )
-            .join('')
-        : '<p class="empty">등록된 작업내용이 없습니다.</p>';
-    }
+    if (taskListEl) renderTaskBrowser(taskListEl, diary.tasks);
 
     const deleteBox = document.getElementById('detailDeleteConfirm');
     const deleteBtn = document.getElementById('detailDelete');
@@ -697,13 +803,293 @@
     });
   }
 
+  function bindTaskContentCount(input, counter) {
+    const update = () => {
+      counter.textContent = `${input.value.length} / ${TASK_CONTENT_LIMIT}자`;
+    };
+    input.maxLength = TASK_CONTENT_LIMIT;
+    input.addEventListener('input', update);
+    update();
+  }
+
+  function initTaskTemplates() {
+    const dialog = document.getElementById('diaryTemplates');
+    const body = dialog.querySelector('.diary-template-body');
+    const title = document.getElementById('diaryTemplateTitle');
+    const templates = [];
+    let templateKeyword = '';
+    const dialogClose = dialog.querySelector('.diary-template-close');
+    const addTemplate = dialog.querySelector('.diary-template-add');
+    addTemplate.addEventListener('click', () => showForm());
+    let hasEdits = () => false;
+    let returnFocus;
+    const confirmSheet = document.getElementById('diaryTemplateConfirm');
+    function confirmAction(heading, message, action, hint = '') {
+      if (confirmSheet.open) return Promise.resolve(false);
+      document.getElementById('diaryTemplateConfirmTitle').textContent = heading;
+      document.getElementById('diaryTemplateConfirmMessage').textContent = message;
+      const hintElement = document.getElementById('diaryTemplateConfirmHint');
+      hintElement.textContent = hint;
+      hintElement.hidden = !hint;
+      document.getElementById('diaryTemplateConfirmAction').textContent = action;
+      confirmSheet.returnValue = 'cancel';
+      return new Promise(resolve => {
+        confirmSheet.addEventListener('close', () => resolve(confirmSheet.returnValue === 'confirm'), { once: true });
+        confirmSheet.showModal();
+      });
+    }
+    const confirmDiscard = () => confirmAction('작성 내용 버리기', '작성 내용을 버릴까요?', '버리기');
+    function hidePanel(restoreFocus = true) {
+      dialog.close();
+      if (restoreFocus) returnFocus?.focus();
+    }
+    function showPanel(opener) {
+      returnFocus = opener;
+      if (!dialog.open) dialog.showModal();
+      dialogClose.focus();
+    }
+    async function close() {
+      if (!hasEdits() || await confirmDiscard()) hidePanel();
+    }
+    dialogClose.addEventListener('click', close);
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      close();
+    });
+
+    function showList() {
+      hasEdits = () => false;
+      title.textContent = '작업 템플릿';
+      addTemplate.hidden = false;
+      body.innerHTML = `
+        <form class="diary-template-search" role="search" aria-label="작업 템플릿 검색">
+          <input class="ctrl" type="search" name="keyword" aria-label="템플릿명, 작업명, 작업유형, 작업내용 검색" placeholder="템플릿명, 작업명, 유형, 작업내용 키워드로 검색하세요" />
+          <button class="btn" type="submit">검색</button>
+        </form>
+        <div class="diary-template-results"></div>`;
+      const searchForm = body.querySelector('.diary-template-search');
+      const input = searchForm.elements.namedItem('keyword');
+      const results = body.querySelector('.diary-template-results');
+      input.value = templateKeyword;
+      searchForm.addEventListener('submit', event => {
+        event.preventDefault();
+        templateKeyword = input.value.trim();
+        renderTemplateResults(results);
+      });
+      input.addEventListener('input', () => {
+        if (!input.value && templateKeyword) {
+          templateKeyword = '';
+          renderTemplateResults(results);
+        }
+      });
+      renderTemplateResults(results);
+    }
+
+    function renderTemplateResults(results) {
+      const normalize = value => String(value ?? '').normalize('NFC').toLocaleLowerCase('ko-KR');
+      const keyword = normalize(templateKeyword);
+      const matches = Array.from(templates.entries()).reverse().filter(([, item]) =>
+        !keyword || [item.label, item.name, item.type, item.content].some(value => normalize(value).includes(keyword))
+      );
+      results.innerHTML = '<p class="diary-template-total" role="status"></p>';
+      results.firstElementChild.textContent = keyword
+        ? `검색 결과 ${matches.length}개`
+        : `템플릿 ${templates.length}개`;
+      if (!matches.length) {
+        const empty = document.createElement('div');
+        empty.className = 'diary-template-empty';
+        if (keyword) {
+          empty.innerHTML = '<p>검색 결과가 없습니다.</p>';
+        } else {
+          empty.innerHTML = '<p>저장된 템플릿이 없습니다.</p><button class="btn main" type="button">템플릿 추가</button>';
+          empty.querySelector('button').addEventListener('click', () => showForm());
+        }
+        results.append(empty);
+        return;
+      }
+      const list = document.createElement('ol');
+      list.className = 'diary-template-list';
+      matches.forEach(([index, item], position) => {
+        const row = document.createElement('li');
+        const preview = Array.from(item.content.trim());
+        row.innerHTML = `<span class="diary-template-number" aria-hidden="true">${position + 1}</span>
+          <button class="diary-template-item" type="button" aria-label="${escapeHtml(item.label)} 상세 보기">
+            <strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.type)}</span>
+            <small>${escapeHtml(preview.slice(0, 22).join(''))}${preview.length > 22 ? '…' : ''}</small>
+          </button><button class="btn main" type="button" aria-label="${escapeHtml(item.label)} 선택">선택</button>`;
+        const [details, select] = row.querySelectorAll('button');
+        details.addEventListener('click', () => showDetails(index));
+        select.addEventListener('click', () => apply(item));
+        list.append(row);
+      });
+      results.append(list);
+    }
+    function showDetails(index) {
+      const item = templates[index];
+      title.textContent = '템플릿 상세';
+      addTemplate.hidden = true;
+      body.innerHTML = `<div class="diary-template-details">
+          <h3>${escapeHtml(item.label)}</h3>
+          <dl>
+            <div><dt>작업명</dt><dd>${escapeHtml(item.name)}</dd></div>
+            <div><dt>작업유형</dt><dd>${escapeHtml(item.type)}</dd></div>
+          </dl>
+          <h4>작업내용</h4>
+          <p class="diary-template-content">${escapeHtml(item.content || '—')}</p>
+        </div>
+        <div class="diary-template-detail-actions">
+          <button class="btn" type="button">목록</button>
+          <button class="btn" type="button">수정</button>
+          <button class="btn diary-template-delete" type="button">삭제</button>
+          <button class="btn main" type="button">선택</button>
+        </div>`;
+      const [back, modify, remove, select] = body.querySelectorAll('button');
+      back.addEventListener('click', showList);
+      modify.addEventListener('click', () => showForm(item, index));
+      remove.addEventListener('click', async () => {
+        if (!await confirmAction('템플릿 삭제', `${item.label} 템플릿을 삭제할까요?`, '삭제', '이미 추가한 작업 카드에는 영향이 없습니다.')) return;
+        templates.splice(index, 1);
+        showList();
+        notify('템플릿을 삭제했습니다.');
+      });
+      select.addEventListener('click', () => apply(item));
+    }
+    function showForm(initial = {}, index = -1, fromTask = false) {
+      addTemplate.hidden = true;
+      title.textContent = index >= 0 ? '템플릿 수정' : fromTask ? '템플릿으로 저장' : '템플릿 추가';
+      body.innerHTML = `<form class="diary-template-form">
+        <label>템플릿 이름 *<input class="ctrl" name="label" maxlength="100" required /></label>
+        <label>작업명 *<input class="ctrl" name="name" maxlength="100" required /></label>
+        <label>작업유형 *<select class="ctrl" name="type" required><option value="">선택</option></select></label>
+        <label>작업내용<textarea class="ctrl" name="content" rows="5"></textarea></label>
+        <span class="diary-content-count"></span>
+        <p class="diary-template-hint">불러온 작업의 시간과 상태는 직접 입력합니다.</p>
+        <p class="diary-template-error" role="alert"></p>
+        <div class="diary-template-tools"><button class="btn" type="button">취소</button><button class="btn main" type="submit">저장</button></div>
+      </form>`;
+      const form = body.firstElementChild;
+      const fields = form.elements;
+      const content = fields.namedItem('content');
+      const type = fields.namedItem('type');
+      const types = [...document.getElementById('diaryTaskCardTemplate').content.querySelector('.t-type').options].map(option => option.value);
+      if (initial.type && !types.includes(initial.type)) types.push(initial.type);
+      types.forEach(value => type.add(new Option(value,value)));
+      for (const key of ['label','name','type','content']) {
+        fields.namedItem(key).value = initial[key] || '';
+      }
+      const values = () => Object.fromEntries(new FormData(form));
+      const original = JSON.stringify(values());
+      hasEdits = () => JSON.stringify(values()) !== original;
+      bindTaskContentCount(content, form.querySelector('.diary-content-count'));
+      form.querySelector('button[type="button"]').addEventListener('click', async () => {
+        if (hasEdits() && !await confirmDiscard()) return;
+        if (fromTask) hidePanel();
+        else if (index >= 0) showDetails(index);
+        else showList();
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const item = values();
+        item.label = item.label.trim();
+        item.name = item.name.trim();
+        const error = form.querySelector('[role="alert"]');
+        if (!item.label || !item.name || !item.type) {
+          error.textContent = '필수 항목을 입력해 주세요.';
+          return;
+        }
+        if (item.content.length > TASK_CONTENT_LIMIT) {
+          error.textContent = taskContentError;
+          return;
+        }
+        if (templates.some((existing, position) => position !== index && existing.label === item.label)) {
+          error.textContent = '이미 사용 중인 템플릿 이름입니다.';
+          return;
+        }
+        if (index >= 0) templates[index] = item;
+        else templates.push(item);
+        notify(index >= 0 ? '템플릿을 수정했습니다.' : '템플릿을 저장했습니다.');
+        if (fromTask) hidePanel();
+        else showList();
+      });
+    }
+    function apply(item) {
+      gatherTasks();
+      const task = freshTask(document.getElementById('workDate').value);
+      Object.assign(task, {name:item.name, type:item.type, content:item.content, startedAt:'', status:''});
+      workingTasks.push(task);
+      paintTasks();
+      hidePanel(false);
+      notify('템플릿을 불러왔습니다.');
+      document.querySelector(`#taskList [data-taskid="${CSS.escape(task.taskId)}"] .t-time`)?.focus();
+    }
+    document.getElementById('openDiaryTemplates').addEventListener('click', async event => {
+      const opener = event.currentTarget;
+      if (dialog.open && hasEdits() && !await confirmDiscard()) return;
+      templateKeyword = '';
+      showList();
+      showPanel(opener);
+    });
+    document.getElementById('taskList').addEventListener('click', async event => {
+      const opener = event.target.closest('.diary-template-save');
+      if (!opener) return;
+      if (dialog.open && hasEdits() && !await confirmDiscard()) return;
+      gatherTasks();
+      const task = workingTasks.find(item => item.taskId === opener.closest('.task-card').dataset.taskid);
+      showForm(task, -1, true);
+      showPanel(opener);
+    });
+  }
+
+  function bindEditorPhotos(card, task) {
+    const section = card.querySelector('.diary-photo-editor');
+    const preview = section.querySelector('.diary-photo-preview');
+    const warning = section.querySelector('.diary-photo-warning');
+    const remove = section.querySelector('.diary-photo-remove');
+    const count = section.querySelector('.diary-photo-count');
+    const total = document.getElementById('taskPhotoTotal');
+    function render(index = 0) {
+      preview.replaceChildren();
+      const photos = workingTasks.find(item => item.taskId === task.taskId)?.photos || [];
+      count.textContent = `${photos.length}장`;
+      remove.hidden = !photos.length;
+      total.textContent = `사진 ${workingTasks.reduce((sum, item) => sum + (item.photos?.length || 0), 0)}/10장`;
+      renderTaskPhotos(preview, photos, card.querySelector('.t-name').value || '새 작업', index);
+    }
+    section.querySelectorAll('[data-photo-picker]').forEach(button => {
+      const input = section.querySelector(`[data-photo-input="${button.dataset.photoPicker}"]`);
+      button.addEventListener('click', () => input.click());
+    });
+    section.querySelectorAll('input[type="file"]').forEach(input => {
+      input.addEventListener('change', () => {
+        const files = [...input.files].filter(file => file.type.startsWith('image/'));
+        input.value = '';
+        warning.textContent = '';
+        const current = workingTasks.find(item => item.taskId === task.taskId);
+        const used = workingTasks.reduce((sum, item) => sum + (item.photos?.length || 0), 0);
+        if (used + files.length > 10) {
+          warning.textContent = '사진은 일지당 최대 10장까지 추가할 수 있습니다.';
+          return;
+        }
+        if (!files.length) return;
+        const photos = current.photos ||= [];
+        const start = photos.length;
+        photos.push(...files.map(file => URL.createObjectURL(file)));
+        render(start);
+      });
+    });
+    remove.addEventListener('click', () => {
+      warning.textContent = '';
+      const photos = workingTasks.find(item => item.taskId === task.taskId).photos;
+      const index = Number(preview.firstElementChild.dataset.photoIndex);
+      URL.revokeObjectURL(photos.splice(index, 1)[0]);
+      render(Math.min(index, photos.length - 1));
+    });
+    render();
+  }
+
   function createTaskCard(task, template) {
     const fragment = template.content.cloneNode(true);
     const card = fragment.querySelector('.task-card');
-    const titleEl = card.querySelector('.title-text');
-    const summaryTimeEl = card.querySelector('.summary-time');
-    const summaryTypeEl = card.querySelector('.summary-type');
-    const summaryStatusEl = card.querySelector('.summary-status');
     const removeBtn = card.querySelector('[data-remove]');
     const nameInput = card.querySelector('.t-name');
     const typeSelect = card.querySelector('.t-type');
@@ -712,15 +1098,9 @@
     const contentInput = card.querySelector('.t-content');
 
     const title = task.name || '새 작업';
-    const timeText = timeOf(task);
+    const timeText = task.startedAt ? timeOf(task) : '';
 
     card.dataset.taskid = task.taskId;
-    titleEl.textContent = title;
-    summaryTimeEl.textContent = timeText;
-    summaryTypeEl.textContent = task.type;
-    summaryStatusEl.textContent = task.status;
-    summaryStatusEl.className = `krds-badge ${taskTone(task.status)} summary-status`;
-
     removeBtn.dataset.remove = task.taskId;
     removeBtn.setAttribute('aria-label', `${title} 삭제`);
 
@@ -732,25 +1112,17 @@
     timeInput.value = timeText;
     statusSelect.value = task.status;
     contentInput.value = task.content;
+    bindTaskContentCount(contentInput, card.querySelector('.diary-content-count'));
 
     removeBtn.addEventListener('click', () => {
       gatherTasks();
+      workingTasks.find(item => item.taskId === task.taskId)?.photos?.forEach(url => URL.revokeObjectURL(url));
       workingTasks = workingTasks.filter(item => item.taskId !== task.taskId);
       paintTasks();
     });
 
     nameInput.addEventListener('input', () => {
-      titleEl.textContent = nameInput.value.trim() || '새 작업';
-    });
-    timeInput.addEventListener('input', () => {
-      summaryTimeEl.textContent = timeInput.value || '--:--';
-    });
-    typeSelect.addEventListener('change', () => {
-      summaryTypeEl.textContent = typeSelect.value;
-    });
-    statusSelect.addEventListener('change', () => {
-      summaryStatusEl.textContent = statusSelect.value;
-      summaryStatusEl.className = `krds-badge ${taskTone(statusSelect.value)} summary-status`;
+      removeBtn.setAttribute('aria-label', `${nameInput.value.trim() || '새 작업'} 삭제`);
     });
     timeInput.addEventListener('change', () => {
       const focusedId = card.dataset.taskid;
@@ -760,6 +1132,7 @@
       moved?.scrollIntoView({ block: 'nearest' });
     });
 
+    bindEditorPhotos(card, task);
     return card;
   }
 
@@ -771,6 +1144,7 @@
 
     workingTasks.sort(timeSort);
     if (totalEl) totalEl.textContent = `${workingTasks.length}건`;
+    if (!workingTasks.length) document.getElementById('taskPhotoTotal').textContent = '사진 0/10장';
     list.replaceChildren(...workingTasks.map(task => createTaskCard(task, template)));
   }
 
@@ -795,8 +1169,13 @@
     const workDate = document.getElementById('workDate').value;
     gatherTasks();
 
-    if (workingTasks.some(task => !task.name.trim() || !task.startedAt)) {
-      showFormError('모든 작업의 작업명과 작업시간을 입력하세요.');
+    if (workingTasks.some(task => !task.name.trim() || !task.startedAt || !task.status)) {
+      showFormError('모든 작업의 작업명·작업시간·작업상태를 입력해 주세요.');
+      return;
+    }
+
+    if (workingTasks.some(task => task.content.length > TASK_CONTENT_LIMIT)) {
+      showFormError(taskContentError);
       return;
     }
 
@@ -844,8 +1223,8 @@
     }
 
     if (!editDiary && !activePlans.length) {
-      // 작기계획은 등록만 하면 "미진행"이고, 상세 화면에서 "시작"을 눌러야 "진행"이 되어 일지를 쓸 수 있다.
-      showFormLoadError('진행 중인 작기가 없습니다. 작기계획 상세 화면에서 "시작"을 누른 작기만 재배일지를 쓸 수 있습니다.');
+      // 등록 가능 작기는 서버에서 진행 상태와 실제 시작일을 기준으로 조회한다.
+      showFormLoadError('일지를 등록할 수 있는 작기가 없습니다. 작기계획에서 진행 상태와 실제 시작일을 확인해 주세요.');
       document.getElementById('goPlans')?.classList.remove('hidden');
       return;
     }
@@ -920,6 +1299,9 @@
       target?.scrollIntoView({ block: 'nearest' });
       target?.querySelector('.t-name')?.focus();
     });
+
+    initTaskTemplates();
+    window.ModooDiaryVoice?.init();
 
     document.getElementById('diaryForm')?.addEventListener('submit', event => {
       event.preventDefault();
