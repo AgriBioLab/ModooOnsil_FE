@@ -1,0 +1,196 @@
+/* === 1. 온실 상세 사진 · 카드 그리드 === */
+:where(body[data-screen~="greenhouse"]) .gh-photo-box {
+  margin-bottom: 16px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-photo-preview {
+  margin-top: 10px;
+  min-width: 0;
+}
+:where(body[data-screen~="greenhouse"]) .gh-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+:where(body[data-screen~="greenhouse"]) .gh-photo-actions > .btn {
+  width: auto;
+  min-width: 0;
+  padding-inline: clamp(4px, 2vw, 12px);
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+:where(body[data-screen~="greenhouse"]) .gh-photo-actions > [hidden] { display: none; }
+
+:where(body[data-screen~="greenhouse"]) .gh-detail-photo {
+  width: 100%;
+  max-width: 100%;
+  height: clamp(150px, 55vw, 300px);
+  object-fit: contain;
+  background: var(--soft);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  display: block;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-media {
+  display: block;
+  width: 100%;
+  height: 160px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--krds-light-color-surface-gray-subtle, #eef0f3);
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-title:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-specs > div {
+  min-width: 0;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-specs dt {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+:where(body[data-screen~="greenhouse"]) .gh-card-specs dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* === 2. 온실 상세 레이아웃 · 삭제 확인 === */
+body[data-screen~="greenhouse"] { width: 100%; }
+
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+:where(body[data-screen~="greenhouse"]) #ghDetailBody,
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout,
+:where(body[data-screen~="greenhouse"]) .gh-photo-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout .gh-photo-box { margin: 0; }
+:where(body[data-screen~="greenhouse"]) .gh-photo-box { overflow: hidden; }
+
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout .gh-detail-photo,
+:where(body[data-screen~="greenhouse"]) .gh-photo-preview .gh-detail-photo {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout .profile-facts {
+  min-width: 0;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+}
+
+:where(body[data-screen~="greenhouse"]) #ghDetailLayout .profile-facts > * {
+  min-width: 0;
+  padding-inline: clamp(8px, 3vw, 16px);
+  overflow-wrap: anywhere;
+}
+
+:where(body[data-screen~="greenhouse"]) #ghForm .module-input-grid { grid-template-columns: minmax(0, 1fr) !important; }
+:where(body[data-screen~="greenhouse"]) #ghForm .module-input-grid > *,
+:where(body[data-screen~="greenhouse"]) #ghForm .module-input-grid .ctrl { min-width: 0; max-width: 100%; }
+
+:where(body[data-screen~="greenhouse"]) .gh-delete-confirm {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
