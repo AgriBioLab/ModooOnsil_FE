@@ -9,13 +9,14 @@
       <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
-      <script src="/js/common.js?v=20261216-mobile" defer></script>
+      <script src="/js/common.js?v=20261218-cert-label" defer></script>
 
-    <link rel="stylesheet" href="/css/greenhouse.css" />
-    <script src="/js/greenhouseDetail.js?v=20261215-jwt" defer></script>
+    <link rel="stylesheet" href="/css/greenhouse.css?v=20261218-detail-photo" />
+    <script src="/js/greenhouseDetail.js?v=20261218-action-feedback" defer></script>
     <meta name="theme-color" content="#267337" />
-    <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
+    <link rel="stylesheet" href="/css/mobile.css?v=20261218-greenhouse-profile" />
+    <script src="/js/mobile.js?v=20261218-greenhouse-profile" defer></script>
+    <link rel="stylesheet" href="/css/action-feedback.css?v=20261218" />
   </head>
 
   <body data-page="gh-detail" data-route="/greenhouses" data-route-key="greenhouse">
@@ -183,7 +184,7 @@
   </div>
   <div class="header-account" aria-label="로그인 사용자 정보">
     <span class="header-identity">
-      <strong id="userName"></strong>
+      <a id="userName" href="/mypage"></a>
       <span id="userCertification"></span>
     </span>
     <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
@@ -211,9 +212,7 @@
                 <div class="panel-head">
                   <div class="panel-head-title">
                     <p class="panel-title" id="ghDetailName">—</p>
-                    <span class="krds-badge bg-light-success hidden" id="ghDetailTypeBadge"></span>
                   </div>
-                  <span class="counter" id="ghDetailSummary">—</span>
                 </div>
 
                 <div class="panel-body">
@@ -245,8 +244,6 @@
                         <dt>길이</dt>
                         <dd id="ghDetailLength">—</dd>
 
-                        <dt>온실 사진 URL</dt>
-                        <dd id="ghDetailImageUrl">—</dd>
                       </dl>
                     </div>
                   </div>
@@ -255,18 +252,9 @@
                 </div>
               </section>
 
-              <!-- 삭제 확인 영역 -->
-              <div class="gh-delete-confirm hidden" id="ghDeleteConfirm" role="alert">
-                <span>이 온실을 삭제하시겠습니까?</span>
-                <button type="button" class="btn" id="ghDeleteCancel">취소</button>
-                <button type="button" class="btn danger" id="ghDeleteOk">삭제 확인</button>
-              </div>
-
               <!-- 하단 액션 버튼 -->
-              <div class="module-actions">
-                <div class="module-actions-left">
-                  <a class="btn" href="/greenhouses" id="ghToList">목록</a>
-                </div>
+              <div class="module-actions detail-action-bar">
+                <a class="btn" href="/greenhouses" id="ghToList">목록</a>
                 <button type="button" class="btn danger" id="ghDelete">삭제</button>
                 <a class="btn main" id="ghToEdit" href="#" data-href="/greenhouses/{id}/edit">수정</a>
               </div>

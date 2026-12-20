@@ -9,13 +9,13 @@
       <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
-      <script src="/js/common.js?v=20261216-mobile" defer></script>
+      <script src="/js/common.js?v=20261218-cert-label" defer></script>
 
-    <link rel="stylesheet" href="/css/home.css?v=20261217-greenhouse-section-divider" />
-    <script src="/js/home.js" defer></script>
+    <link rel="stylesheet" href="/css/home.css?v=20261218-recent-header-soft" />
+    <script src="/js/home.js?v=20261218-recent-three" defer></script>
     <meta name="theme-color" content="#267337" />
-    <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
+    <link rel="stylesheet" href="/css/mobile.css?v=20261218-greenhouse-profile" />
+    <script src="/js/mobile.js?v=20261218-greenhouse-profile" defer></script>
   </head>
 
   <body data-page="home">
@@ -183,7 +183,7 @@
   </div>
   <div class="header-account" aria-label="로그인 사용자 정보">
     <span class="header-identity">
-      <strong id="userName"></strong>
+      <a id="userName" href="/mypage"></a>
       <span id="userCertification"></span>
     </span>
     <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
@@ -200,21 +200,18 @@
           <!-- TODO: 대시보드 요약 데이터를 REST API로 불러와 표시 -->
           <div class="page-content" id="main" tabindex="-1">
 
-            <!-- 상단 제목 및 빠른 이동 -->
+            <!-- 상단 제목 -->
             <div class="pagehead">
               <div>
                 <h1 id="homeFarmTitle">모두의온실 현황</h1>
               </div>
-              <div class="home-quick-actions">
-                <button type="button" class="btn main xs" id="homeGoDiaryCreate">+ 재배일지작업 등록</button>
-              </div>
             </div>
 
             <div class="home-scroll">
-              <section class="panel" aria-label="최근 재배일지">
+              <section class="panel home-recent-diaries" aria-label="최근 재배일지">
                 <div class="panel-head">
                   <p class="panel-title">최근 재배일지</p>
-                  <button type="button" class="btn xs" data-home-go="list">전체 보기</button>
+                  <a class="btn main diary-list-create" href="/cultivation-diaries/new">+ 일지 등록</a>
                 </div>
                 <div class="home-feed-list" id="homeDiaryList">
                   <p class="empty home-empty-feed">등록된 재배일지가 없습니다.</p>
@@ -226,52 +223,31 @@
                 <button type="button" class="home-kpi-card" data-home-go="issue-list">
                   <span class="home-kpi-label">미해결 환경 이슈</span>
                   <span class="home-kpi-value" id="homeUnresolvedIssueCount">0건</span>
-                  <span class="home-kpi-sub" id="homeTotalIssueSub">전체 이력 0건</span>
                 </button>
 
                 <button type="button" class="home-kpi-card" data-home-go="list">
                   <span class="home-kpi-label">미완료 작업</span>
                   <span class="home-kpi-value" id="homeIncompleteCount">0건</span>
-                  <span class="home-kpi-sub" id="homeLatestDiarySub">최근 일지 —</span>
                 </button>
 
                 <button type="button" class="home-kpi-card" data-home-go="cycle-list">
                   <span class="home-kpi-label">진행 중 작기</span>
                   <span class="home-kpi-value" id="homeRunningPlanCount">0건</span>
-                  <span class="home-kpi-sub" id="homePlanSub">예정 0건 · 전체 0건</span>
                 </button>
 
                 <button type="button" class="home-kpi-card" data-home-go="gh-list">
                   <span class="home-kpi-label">운영 온실</span>
                   <span class="home-kpi-value" id="homeGreenhouseCount">0개소</span>
-                  <span class="home-kpi-sub" id="homeGreenhouseAreaSub">총 등록 면적 0 ㎡</span>
                 </button>
               </section>
 
-              <section class="panel home-greenhouse-management" aria-labelledby="homeGreenhouseTitle">
+              <section class="panel" aria-label="온실 환경 이슈">
                 <div class="panel-head">
-                  <h2 class="panel-title" id="homeGreenhouseTitle">온실 관리</h2>
-                  <button type="button" class="btn xs" id="homeGoEnv">환경변화 보기</button>
-                </div>
-                <div class="home-greenhouse-groups">
-                  <section class="home-greenhouse-group" aria-label="진행 중인 온실 현황">
-                <div class="home-greenhouse-group-head">
-                <h3>진행 중인 온실 현황</h3>
-                <button type="button" class="btn xs" data-home-go="cycle-list">작기 전체 보기</button>
-                </div>
-                <div class="home-cycle-list" id="homeCycleList">
-                <p class="empty home-empty-cycle">현재 진행 중인 작기계획이 없습니다.</p>
-                </div>
-                </section>
-                  <section class="home-greenhouse-group" aria-label="온실 환경 이슈">
-                <div class="home-greenhouse-group-head">
-                <h3>온실 환경 이슈</h3>
-                <button type="button" class="btn xs" data-home-go="issue-list">이슈 전체 보기</button>
+                  <p class="panel-title">온실 환경 이슈</p>
+                  <button type="button" class="btn xs" data-home-go="issue-list">전체 보기</button>
                 </div>
                 <div class="home-feed-list" id="homeIssueList">
-                <p class="empty home-empty-feed">현재 조치가 필요한 환경 이슈가 없습니다.</p>
-                </div>
-                </section>
+                  <p class="empty home-empty-feed">현재 조치가 필요한 환경 이슈가 없습니다.</p>
                 </div>
               </section>
             </div>

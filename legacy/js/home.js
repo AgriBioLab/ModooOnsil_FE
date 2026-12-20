@@ -44,11 +44,6 @@
   }
 
   function bindHomeEvents(root = document) {
-    if (root === document) {
-      document.getElementById('homeGoEnv')?.addEventListener('click', () => navigateTo('env-list'));
-      document.getElementById('homeGoDiaryCreate')?.addEventListener('click', () => navigateTo('create'));
-    }
-
     root.querySelectorAll('[data-home-go]').forEach(button => {
       button.addEventListener('click', () => navigateTo(button.dataset.homeGo));
     });
@@ -140,7 +135,7 @@
     }
 
     listEl.innerHTML = sorted
-      .slice(0, 5)
+      .slice(0, 3)
       .map(diary => {
         const workedDate = String(diary.workedAt || '').slice(0, 10) || '—';
         const incomplete = Number(diary.incompleteTaskCount || 0);

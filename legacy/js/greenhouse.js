@@ -33,7 +33,6 @@
     const id = house.greenhouseId;
     const detailHref = id != null ? `/greenhouses/${encodeURIComponent(id)}` : '#';
     const name = house.greenhouseName || house.name || '이름 없음';
-    const type = house.greenhouseType || house.type || '';
     const cover = house.coverType || house.coveringType || '—';
     const medium = house.mediumType || '—';
     const count = house.buildingCount ?? house.houseCount;
@@ -43,17 +42,12 @@
 
     const mediaHtml = `<img src="${escapeHtml(resolvedImage)}" alt="${escapeHtml(name)} 사진" onerror="this.onerror=null;this.src='${DEFAULT_GREENHOUSE_IMAGE}'">`;
 
-    const typeBadge = type
-      ? `<span class="krds-badge bg-light-success">${escapeHtml(type)}</span>`
-      : '';
-
     return `
       <article class="gh-card">
         <a class="gh-card-media" href="${escapeHtml(detailHref)}" aria-label="${escapeHtml(name)} 상세 보기">${mediaHtml}</a>
         <div class="gh-card-body">
           <div class="gh-card-head">
             <a class="gh-card-title" href="${escapeHtml(detailHref)}">${escapeHtml(name)}</a>
-            ${typeBadge}
           </div>
           <dl class="gh-card-specs">
             <div><dt>피복형태</dt><dd>${escapeHtml(cover)}</dd></div>

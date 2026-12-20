@@ -1,6 +1,6 @@
 // 모바일 전용 화면 보조 스크립트.
 // 서비스는 휴대폰 화면만 지원한다. PC에서 열어도 휴대폰 폭(최대 480px) 화면을 가운데에 보여 준다(/css/mobile.css).
-//  1) 하단 탭바: 홈 · 일지 · 작기 · 온실환경 · 메뉴(기존 사이드바 드로어를 연다)
+//  1) 하단 탭바: 홈 · 일지 · 작기 · 온실 · 메뉴(기존 사이드바 드로어를 연다)
 //  2) 목록 테이블 → 카드: 각 칸에 머리글 글자를 data-label로 넣어 CSS가 "머리글 : 값" 카드로 그린다
 //  3) 목록 필터 접기: 필터 폼을 "검색 조건" 버튼 아래로 접어 목록이 먼저 보이게 한다
 //  4) 회원가입: 선택 항목("추가 정보 입력")에 값이나 오류가 있으면 펼친다
@@ -14,18 +14,19 @@
       icon: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>' },
     { key: 'plan', label: '작기', href: '/cultivation-plans', match: ['/cultivation-plans'],
       icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
-    { key: 'environment', label: '온실환경', href: '/greenhouses/environments', match: ['/greenhouses/environments', '/greenhouses/environment-issues', '/environments', '/environment-issues'],
+    { key: 'greenhouse', label: '온실', href: '/greenhouses', match: ['/greenhouses'],
       icon: '<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/>' }
   ];
 
-  const MENU_PATHS = ['/greenhouses', '/mypage'];
+  const MENU_PATHS = ['/greenhouses/environments', '/greenhouses/environment-issues', '/environments', '/environment-issues', '/mypage'];
 
   const startsWithPath = (pathname, base) =>
     base === '/' ? pathname === '/' : pathname === base || pathname.startsWith(base + '/');
 
   function currentTabKey(pathname) {
+    if (MENU_PATHS.some(base => startsWithPath(pathname, base))) return 'more';
     const tab = TABS.find(item => item.match.some(base => startsWithPath(pathname, base)));
-    return tab ? tab.key : MENU_PATHS.some(base => startsWithPath(pathname, base)) ? 'more' : '';
+    return tab?.key || '';
   }
 
   const svg = paths =>

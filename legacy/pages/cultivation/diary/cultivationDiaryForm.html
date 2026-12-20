@@ -10,15 +10,16 @@
       <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
-      <script src="/js/common.js?v=20261216-mobile" defer></script>
+      <script src="/js/common.js?v=20261218-cert-label" defer></script>
 
     <link rel="stylesheet" href="/css/cultivationDiary.css?v=20261217-work-heading" />
     <script src="/js/date-picker.js" defer></script>
     <script src="/js/diaryVoice.js?v=3" defer></script>
-    <script src="/js/cultivationDiary.js?v=20261217-voice-ui-only" defer></script>
+    <script src="/js/cultivationDiary.js?v=20261218-template-search-commas" defer></script>
     <meta name="theme-color" content="#267337" />
-    <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
+    <link rel="stylesheet" href="/css/mobile.css?v=20261218-greenhouse-profile" />
+    <script src="/js/mobile.js?v=20261218-greenhouse-profile" defer></script>
+    <link rel="stylesheet" href="/css/action-feedback.css?v=20261218" />
   </head>
 
   <body data-page="create" data-page-edit="edit" data-route="/cultivation-diaries" data-route-key="diary">
@@ -186,7 +187,7 @@
   </div>
   <div class="header-account" aria-label="로그인 사용자 정보">
     <span class="header-identity">
-      <strong id="userName"></strong>
+      <a id="userName" href="/mypage"></a>
       <span id="userCertification"></span>
     </span>
     <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
@@ -305,23 +306,11 @@
               <div class="diary-template-header">
                 <h2 id="diaryTemplateTitle">작업 템플릿</h2>
                 <div class="diary-template-header-actions">
-                  <button class="btn main diary-template-add" type="button" hidden>템플릿 추가</button>
+                  <button class="btn main diary-template-add" type="button" hidden>템플릿 등록</button>
                   <button class="btn diary-template-close" type="button">닫기</button>
                 </div>
               </div>
               <div class="diary-template-body"></div>
-            </dialog>
-            <dialog class="diary-template-panel diary-template-confirm panel" id="diaryTemplateConfirm" aria-labelledby="diaryTemplateConfirmTitle" aria-describedby="diaryTemplateConfirmMessage">
-              <div class="diary-template-header">
-                <h2 id="diaryTemplateConfirmTitle"></h2>
-                <form method="dialog"><button class="btn" value="cancel">닫기</button></form>
-              </div>
-              <p id="diaryTemplateConfirmMessage"></p>
-              <p class="muted" id="diaryTemplateConfirmHint" hidden></p>
-              <form class="diary-confirm-actions" method="dialog">
-                <button class="btn" value="cancel" autofocus>취소</button>
-                <button class="btn diary-template-delete" id="diaryTemplateConfirmAction" value="confirm"></button>
-              </form>
             </dialog>
           </div>
         </main>
@@ -393,7 +382,7 @@
             <span class="diary-content-count"></span>
           </div>
           <div class="field wide diary-template-save-row">
-            <button class="btn diary-template-save" type="button">템플릿으로 저장</button>
+            <button class="btn diary-template-save" type="button">템플릿에 등록</button>
           </div>
           <section class="field wide diary-photo-editor">
             <div class="diary-photo-heading"><strong>작업 사진</strong><span class="diary-photo-count"></span></div>

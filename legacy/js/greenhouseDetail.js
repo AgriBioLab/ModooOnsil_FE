@@ -6,6 +6,8 @@
     apiFetch,
     ready,
     notify,
+    confirmAction,
+    navigateWithResult,
     currentMember,
     showAccount,
     bindAccount,
@@ -36,25 +38,12 @@
 
   function renderGreenhouseDetail(house) {
     const name = house.greenhouseName || house.name || '이름 없음';
-    const type = house.greenhouseType || house.type || '';
     const cover = house.coverType || house.coveringType || '';
     const medium = house.mediumType || '';
     const count = house.buildingCount ?? house.houseCount;
     const imageUrl = house.greenhouseImageUrl || house.imageUrl || '';
 
     setText('ghDetailName', name);
-    setText('ghDetailSummary', `${type || '유형 미지정'} · ${cover || '피복 미지정'}`);
-
-    const badge = document.getElementById('ghDetailTypeBadge');
-    if (badge) {
-      if (type) {
-        badge.textContent = type;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
     const DEFAULT_GREENHOUSE_IMAGE = '/img/gh-default.svg';
     const layout = document.getElementById('ghDetailLayout');
     const photoBox = document.getElementById('ghPhotoBox');
@@ -77,7 +66,6 @@
     setText('ghDetailSideHeight', house.sideHeight != null ? `${house.sideHeight} m` : '—');
     setText('ghDetailWidth', house.width != null ? `${house.width} m` : '—');
     setText('ghDetailLength', house.length != null ? `${house.length} m` : '—');
-    setText('ghDetailImageUrl', imageUrl || '—');
   }
 
   // === 2. API 호출 · 이벤트 바인딩 ===
@@ -109,7 +97,7 @@
   }
 
   async function deleteGreenhouse(greenhouseId) {
-    const okBtn = document.getElementById('ghDeleteOk');
+    const okBtn = document.getElementById('ghDelete');
     if (okBtn) okBtn.disabled = true;
 
     try {
@@ -125,10 +113,7 @@
         throw new Error(problem.detail || '온실을 삭제하지 못했습니다.');
       }
 
-      notify('온실을 삭제했습니다.');
-      setTimeout(() => {
-        location.href = '/greenhouses';
-      }, 300);
+      navigateWithResult('/greenhouses', '온실을 삭제했습니다.');
     } catch (error) {
       if (okBtn) okBtn.disabled = false;
       notify(error.message || '온실을 삭제하지 못했습니다.');
@@ -152,15 +137,12 @@
     const greenhouseId = document.body.dataset.greenhouseId || '';
     await loadGreenhouseDetail(greenhouseId);
 
-    const deleteConfirm = document.getElementById('ghDeleteConfirm');
-    document.getElementById('ghDelete')?.addEventListener('click', () => {
-      deleteConfirm?.classList.remove('hidden');
-    });
-    document.getElementById('ghDeleteCancel')?.addEventListener('click', () => {
-      deleteConfirm?.classList.add('hidden');
-    });
-    document.getElementById('ghDeleteOk')?.addEventListener('click', () => {
-      deleteGreenhouse(greenhouseId);
+    const deleteButton = document.getElementById('ghDelete');
+    deleteButton?.addEventListener('click', async () => {
+      const name = document.getElementById('ghDetailName').textContent;
+      if (await confirmAction('온실 삭제', `‘${name}’ 온실을 삭제할까요?`, '삭제')) {
+        await deleteGreenhouse(greenhouseId);
+      }
     });
   });
 })();

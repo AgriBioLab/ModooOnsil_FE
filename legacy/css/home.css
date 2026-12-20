@@ -190,7 +190,15 @@
   border-bottom: 0;
 }
 
-.home-feed-item:hover {
+.home-recent-diaries .home-feed-list {
+  background: #f4f8f5;
+}
+
+.home-recent-diaries .home-feed-item {
+  transition: none;
+}
+
+.home-feed-item[data-home-issue]:hover {
   background: #f4f8f5;
 }
 
@@ -622,4 +630,9 @@
 .home-greenhouse-group + .home-greenhouse-group {
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+
+.home-scroll .home-recent-diaries > .panel-head {
+  background-color: #f4f8f5;
+  border-radius: 11px 11px 0 0;
 }

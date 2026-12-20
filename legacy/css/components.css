@@ -434,7 +434,6 @@ select.ctrl:disabled {
   border-collapse: collapse;
   width: 100%;
   min-width: 700px;
-  border-top: 2px solid #22252a;
 }
 
 .data-table th,
@@ -656,10 +655,6 @@ select.ctrl:disabled {
 
 .list-section > .panel-body {
   padding: 4px 0 8px;
-}
-
-.list-section .data-table {
-  border-top: 2px solid #22252a;
 }
 
 .list-section .data-table th {

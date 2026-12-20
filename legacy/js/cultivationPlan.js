@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { apiFetch, ready, currentMember, showAccount, bindAccount, setCurrentMenu, renderPagination } = window.ModooCommon;
+  const { apiFetch, confirmAction, navigateWithResult, notify, ready, currentMember, showAccount, bindAccount, setCurrentMenu, renderPagination } = window.ModooCommon;
   const page = '/cultivation-plans';
   const api = '/api/cultivation-plans';
   const { planView, planId } = document.body.dataset;
@@ -131,11 +131,7 @@
   function renderDetail(plan) {
     const detailName = byId('planDetailName');
     const statusBadge = byId('planStatusBadge');
-    const detailSummary = byId('planDetailSummary');
     if (detailName) detailName.textContent = plan.planName || '—';
-    if (detailSummary) {
-      detailSummary.textContent = [plan.greenhouseName, cropLabel(plan)].filter(Boolean).join(' · ') || '—';
-    }
     if (statusBadge) {
       if (plan.planStatus) {
         statusBadge.textContent = plan.planStatus;
@@ -171,38 +167,22 @@
 
   async function bindDetail() {
     const endForm = byId('endPlanForm');
-    const confirmBox = byId('planActionConfirm');
-    const confirmMessage = byId('planActionMessage');
-    const confirmOk = byId('planActionOk');
-    const confirmCancel = byId('planActionCancel');
-    const buttons = [byId('startPlan'), byId('deletePlan'), confirmOk, confirmCancel, endForm.querySelector('button')];
-    let pendingAction = null;
+    const startButton = byId('startPlan');
+    const deleteButton = byId('deletePlan');
+    const buttons = [startButton, deleteButton, endForm.querySelector('button')];
 
-    function closeConfirm() {
-      pendingAction = null;
-      confirmBox.hidden = true;
-      confirmMessage.textContent = '';
-    }
-
-    function openConfirm(action) {
-      pendingAction = action;
-      confirmMessage.textContent = action.message;
-      confirmOk.textContent = action.confirmLabel;
-      confirmBox.hidden = false;
-    }
-
-    async function change(url, method, data) {
+    async function change(url, method, message, data) {
       buttons.forEach(button => { button.disabled = true; });
       showError();
       try {
         const plan = await request(url, method, data);
         if (method === 'DELETE') {
-          location.assign(page);
+          navigateWithResult(page, message);
           return;
         }
-        closeConfirm();
         renderDetail(plan);
         endForm.reset();
+        notify(message);
       } catch (error) {
         showError(error.message);
       } finally {
@@ -211,42 +191,38 @@
     }
 
     renderDetail(await request(planApi));
-
-    byId('startPlan').addEventListener('click', () => {
-      openConfirm({
-        message: '이 작기계획을 시작하시겠습니까?',
-        confirmLabel: '시작 확인',
-        url: `${planApi}/start`,
-        method: 'POST'
-      });
+    const planName = byId('planDetailName').textContent;
+    startButton.addEventListener('click', async () => {
+      if (await confirmAction('작기 시작', `‘${planName}’ 작기를 시작할까요?`, '시작', '', false)) {
+        await change(`${planApi}/start`, 'POST', '작기를 시작했습니다.');
+      }
     });
-
-    byId('deletePlan').addEventListener('click', () => {
-      openConfirm({
-        message: '이 작기계획을 삭제하시겠습니까?',
-        confirmLabel: '삭제 확인',
-        url: planApi,
-        method: 'DELETE'
-      });
+    deleteButton.addEventListener('click', async () => {
+      if (await confirmAction('작기 삭제', `‘${planName}’ 작기를 삭제할까요?`, '삭제')) {
+        await change(planApi, 'DELETE', '작기를 삭제했습니다.');
+      }
     });
-
-    confirmCancel.addEventListener('click', closeConfirm);
-
-    confirmOk.addEventListener('click', () => {
-      if (!pendingAction) return;
-      change(pendingAction.url, pendingAction.method);
-    });
-    endForm.addEventListener('submit', event => {
+    endForm.addEventListener('submit', async event => {
       event.preventDefault();
       const endReason = endForm.elements.endReason.value.trim();
-      if (endReason) change(`${planApi}/end`, 'POST', { endReason });
-      else showError('종료 사유를 입력해 주세요.');
+      if (!endReason) {
+        showError('종료 사유를 입력해 주세요.');
+        return;
+      }
+      if (await confirmAction('작기 종료', `‘${planName}’ 작기를 종료할까요?`, '종료', '', false)) {
+        await change(`${planApi}/end`, 'POST', '작기를 종료했습니다.', { endReason });
+      }
     });
   }
 
   async function bindForm() {
     const form = byId('planForm');
     const fields = form.elements;
+    const greenhouseSelect = form.querySelector('select[name="greenhouseId"]');
+    const cropSelect = form.querySelector('select[name="cropId"]');
+    if (!greenhouseSelect || !cropSelect) {
+      throw new Error('작기 등록 화면의 온실·품목 입력란을 불러오지 못했습니다. 새로고침해 주세요.');
+    }
     const fieldset = byId('planFields');
     const save = byId('savePlan');
     const editing = planView === 'edit';
@@ -259,30 +235,32 @@
       throw new Error('미진행 상태의 작기만 수정할 수 있습니다.');
     }
 
-    fields.greenhouseId.replaceChildren(new Option('온실 선택', ''),
+    greenhouseSelect.replaceChildren(new Option('온실 선택', ''),
       ...greenhouses.map(item => new Option(item.greenhouseName, item.greenhouseId)));
-    fields.cropId.replaceChildren(new Option('품목 · 품종 선택', ''),
+    cropSelect.replaceChildren(new Option('품목 · 품종 선택', ''),
       ...crops.map(item => new Option(cropLabel(item), item.cropId)));
 
+    function withTime(date, previous) {
+      return previous?.startsWith(date + 'T') ? previous : date + 'T00:00:00';
+    }
+
     let latestSelection = 0;
-    async function loadStandards(selectedStandard) {
+    let standardId;
+    async function loadStandards() {
       const selection = ++latestSelection;
-      const cropId = fields.cropId.value;
-      fields.standardId.replaceChildren(new Option('생육 단계 선택', ''));
-      fields.standardId.disabled = true;
+      const cropId = cropSelect.value;
+      standardId = null;
       save.disabled = true;
       showError();
       if (!cropId) return;
       try {
         const standards = await request(`/api/crops/${cropId}/standards`);
         if (selection !== latestSelection) return;
-        for (const standard of standards) {
-          fields.standardId.add(new Option(standard.growthStage, standard.standardId));
-        }
-        if (selectedStandard != null) fields.standardId.value = selectedStandard;
-        fields.standardId.disabled = !standards.length;
-        save.disabled = !standards.length;
-        if (!standards.length) showError('선택한 품목에 등록된 생육 단계 기준이 없습니다.');
+        // The API returns standards in growth stage order.
+        const existing = String(plan?.cropId) === cropId ? plan.standardId : null;
+        standardId = existing ?? standards[0]?.standardId;
+        save.disabled = !standardId;
+        if (!standardId) showError('선택한 품목에 등록된 생육 단계 기준이 없습니다.');
       } catch (error) {
         if (selection === latestSelection) showError(error.message);
       }
@@ -290,15 +268,16 @@
 
     if (plan) {
       for (const name of ['planName', 'greenhouseId', 'cropId', 'plannedStartDate', 'plannedEndDate']) {
-        fields.namedItem(name).value = plan[name] ?? '';
+        fields.namedItem(name).value = name.endsWith('Date') ? plan[name]?.slice(0, 10) ?? '' : plan[name] ?? '';
       }
     }
     fieldset.disabled = false;
-    fields.cropId.addEventListener('change', () => loadStandards());
+    cropSelect.addEventListener('change', loadStandards);
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const { planName, greenhouseId, standardId, plannedStartDate, plannedEndDate } =
+      const { planName, greenhouseId, plannedStartDate, plannedEndDate } =
         Object.fromEntries(new FormData(form));
+      if (!standardId) return;
       if (!planName.trim()) {
         showError('작기계획명을 입력해 주세요.');
         return;
@@ -314,8 +293,8 @@
           planName: planName.trim(),
           greenhouseId: Number(greenhouseId),
           standardId: Number(standardId),
-          plannedStartDate,
-          plannedEndDate
+          plannedStartDate: withTime(plannedStartDate, plan?.plannedStartDate),
+          plannedEndDate: withTime(plannedEndDate, plan?.plannedEndDate)
         });
         location.assign(`${page}/${saved.planId}`);
       } catch (error) {
@@ -323,7 +302,7 @@
         fieldset.disabled = false;
       }
     });
-    await loadStandards(plan?.standardId);
+    await loadStandards();
   }
 
   document.addEventListener('DOMContentLoaded', async () => {

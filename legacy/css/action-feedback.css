@@ -1,0 +1,49 @@
+/* Shared detail actions, action confirmation, and modal toast. */
+.detail-action-bar.module-actions,
+.editor-shell .form-actions.detail-action-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.detail-action-bar.module-actions > .btn,
+.editor-shell .form-actions.detail-action-bar > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.detail-action-bar > .btn[hidden] { display: none; }
+.detail-action-bar #detailDelete {
+  color: var(--krds-light-color-text-danger, #bd2c0f);
+  border-color: var(--krds-light-color-border-danger-light, #f7afa1);
+}
+.action-confirm-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, var(--app-max, 480px));
+  max-width: 100%;
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  background: var(--paper, #fff);
+  color: var(--ink);
+}
+.action-confirm-sheet::backdrop { background: rgb(0 0 0 / 45%); }
+html:has(.action-confirm-sheet[open]) { overflow: hidden; }
+.action-confirm-header, .action-confirm-buttons { display: flex; align-items: center; gap: 8px; }
+.action-confirm-header { justify-content: space-between; }
+.action-confirm-buttons { justify-content: flex-end; margin-top: 16px; }
+.action-confirm-header h2 { margin: 0; font-size: 17px; }
+.action-confirm-sheet p { margin: 8px 0; overflow-wrap: anywhere; }
+dialog[open] .notice-toast:not(.hidden) { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: calc(var(--app-max, 480px) - 32px); }
+@media (prefers-reduced-motion: no-preference) {
+  .action-confirm-sheet[open] { animation: action-sheet-rise 200ms ease-out; }
+}
+@keyframes action-sheet-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}

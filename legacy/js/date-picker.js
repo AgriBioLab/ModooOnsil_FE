@@ -53,7 +53,7 @@
   function dateRangeControl(idPrefix, fromValue, toValue) {
     const hasValue = Boolean(fromValue || toValue);
     const label = hasValue
-      ? `${fromValue || '시작일'} ~ ${toValue || '종료일'}`
+      ? `${fromValue || '연도-월-일'} ~ ${toValue || '연도-월-일'}`
       : '연도-월-일 ~ 연도-월-일';
 
     return `
@@ -203,7 +203,7 @@
         const hasValue = Boolean(draftFrom || draftTo);
         trigger.classList.toggle('is-placeholder', !hasValue);
         trigger.querySelector('span').textContent = hasValue
-          ? `${draftFrom || '시작일'} ~ ${draftTo || '종료일'}`
+          ? `${draftFrom || '연도-월-일'} ~ ${draftTo || '연도-월-일'}`
           : '연도-월-일 ~ 연도-월-일';
         closePopover();
       };
