@@ -1,0 +1,317 @@
+:where(body[data-screen~="auth"]) .signup-shell {
+  min-height: 100dvh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  line-height: 1.5;
+}
+
+:where(body[data-screen~="auth"]) .signup-topbar {
+  min-height: 75px;
+  flex: none;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--krds-padding-8);
+}
+
+:where(body[data-screen~="auth"]) .signup-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--krds-light-color-text-bolder, #131416);
+}
+
+:where(body[data-screen~="auth"]) .auth-brand-logo {
+  display: block;
+  width: 156px;
+  height: auto;
+}
+
+:where(body[data-screen~="auth"]) .signup-topbar-sub {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+:where(body[data-screen~="auth"]) .signup-topbar-btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(body[data-screen~="auth"]) .signup-container {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+:where(body[data-screen~="auth"]) .signup-container .crumb {
+  margin-bottom: 8px;
+}
+
+:where(body[data-screen~="auth"]) .signup-container h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--krds-light-color-text-bolder, #131416);
+}
+
+:where(body[data-screen~="auth"]) .krds-step-wrap {
+  width: 100%;
+  display: flex;
+  margin: 0 0 18px;
+}
+
+:where(body[data-screen~="auth"]) .krds-step-wrap > li {
+  flex: 1 1 0;
+}
+
+:where(body[data-screen~="auth"]) .krds-step-wrap > li:last-child {
+  flex: 0 0 auto;
+}
+
+:where(body[data-screen~="auth"]) .krds-step-wrap > li:last-child > span {
+  padding-right: 0;
+}
+
+:where(body[data-screen~="auth"]) .signup-container .krds-step-wrap > li.done > span::after {
+  mask-image: url('../../assets/images/krds/ico_step_done.svg');
+}
+
+:where(body[data-screen~="auth"]) .krds-step-wrap > li.active > span::before,
+:where(body[data-screen~="auth"]) .krds-step-wrap > li.active > span::after,
+:where(body[data-screen~="auth"]) .krds-step-wrap > li.done > span::before,
+:where(body[data-screen~="auth"]) .krds-step-wrap > li.done > span::after {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel {
+  border-radius: var(--krds-radius-medium2);
+  box-shadow: none;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .panel-head {
+  padding: 14px 20px;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .panel-head h2 {
+  font-size: 16px;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .panel-body {
+  padding: 20px;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel input.krds-input[readonly] {
+  background: #f4f6f8;
+  color: var(--ink);
+  cursor: default;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .profile-facts {
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .profile-facts dd {
+  overflow-wrap: anywhere;
+}
+
+:where(body[data-screen~="auth"]) .signup-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+:where(body[data-screen~="auth"]) .signup-form-grid .form-group {
+  margin: 0;
+}
+
+:where(body[data-screen~="auth"]) .signup-form-grid .form-group.signup-field-wide {
+  grid-column: 1 / -1;
+}
+
+:where(body[data-screen~="auth"]) .signup-textarea {
+  height: auto;
+  min-height: 72px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+:where(body[data-screen~="auth"]) .signup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--krds-gap-4);
+  padding-top: var(--krds-padding-5);
+}
+
+:where(body[data-screen~="auth"]) .signup-actions .primary {
+  margin-inline-start: auto;
+}
+
+:where(body[data-screen~="auth"]) .signup-footer {
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+:where(body[data-screen~="auth"]) .signed-out-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+:where(body[data-screen~="auth"]) .signed-out {
+  background: var(--soft);
+  padding: var(--krds-padding-8);
+  justify-content: safe center;
+  min-height: auto;
+  overflow: visible;
+  line-height: 1.5;
+}
+
+:where(body[data-screen~="auth"]) .signed-out-card {
+  max-width: 440px;
+  width: 100%;
+  flex: none;
+  padding: var(--krds-padding-8);
+  border: 1px solid var(--line);
+  border-radius: var(--krds-radius-medium2);
+  background: var(--paper);
+  text-align: left;
+}
+
+:where(body[data-screen~="auth"]) .signed-out-card .login-brand {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+:where(body[data-screen~="auth"]) .signed-out-card h1 {
+  margin: 0 0 var(--krds-padding-8);
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--krds-light-color-text-bolder, #131416);
+}
+
+:where(body[data-screen~="auth"]) .login-form {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+
+:where(body[data-screen~="auth"]) .login-form .form-group {
+  gap: var(--krds-gap-4);
+  min-width: 0;
+}
+
+:where(body[data-screen~="auth"]) .auth-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--krds-gap-4);
+  align-items: center;
+}
+
+:where(body[data-screen~="auth"]) .auth-hint,
+:where(body[data-screen~="auth"]) .auth-feedback {
+  font-size: var(--krds-pc-font-size-body-xsmall);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+:where(body[data-screen~="auth"]) .auth-feedback:empty {
+  position: absolute;
+}
+
+:where(body[data-screen~="auth"]) .login-form .auth-feedback {
+  min-height: 20px;
+  line-height: 20px;
+}
+
+:where(body[data-screen~="auth"]) .login-form .auth-feedback:empty {
+  position: static;
+  visibility: hidden;
+}
+
+:where(body[data-screen~="auth"]) .auth-feedback[data-state='error'] {
+  color: var(--krds-light-color-text-danger);
+}
+
+:where(body[data-screen~="auth"]) .auth-feedback[data-state='success'] {
+  color: var(--krds-light-color-text-success);
+}
+
+:where(body[data-screen~="auth"]) #loginHelp {
+  margin: 0;
+  font-size: var(--krds-pc-font-size-body-xsmall);
+  color: var(--muted);
+}
+
+:where(body[data-screen~="auth"]) .auth-links {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+:where(body[data-screen~="auth"]) .auth-links a {
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+/* (모바일 전용) 예전 @media (max-width: 720px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+:where(body[data-screen~="auth"]) .signup-form-grid {
+  grid-template-columns: 1fr;
+}
+
+:where(body[data-screen~="auth"]) .signup-footer {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 18px;
+}
+
+/* (모바일 전용) 예전 @media (max-width: 600px) — 휴대폰 폭에서는 항상 적용되므로 풀어 둠 */
+:where(body[data-screen~="auth"]) .signup-panel .panel-head,
+:where(body[data-screen~="auth"]) .signup-panel .panel-body,
+:where(body[data-screen~="auth"]) .signed-out-card {
+  padding: 16px;
+}
+
+:where(body[data-screen~="auth"]) .signup-container h1,
+:where(body[data-screen~="auth"]) .signed-out-card h1 {
+  font-size: 24px;
+}
+
+:where(body[data-screen~="auth"]) .signup-panel .profile-facts {
+  grid-template-columns: 110px 1fr;
+}

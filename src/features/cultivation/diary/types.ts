@@ -1,0 +1,109 @@
+/** 작업 상태 */
+export type TaskStatus = '완료' | '미완료';
+
+/** 작업 유형 선택지 */
+export const TASK_TYPES = ['관수', '방제', '환경 조절', '생육 관리', '기타'];
+
+/** 작업내용 최대 글자 수 */
+export const TASK_CONTENT_LIMIT = 300;
+
+/** 일지 하나에 붙일 수 있는 사진 수 */
+export const DIARY_PHOTO_LIMIT = 10;
+
+/** 재배일지 목록 한 줄 (GET /api/cultivation-diaries/page) */
+export interface DiarySummary {
+  diaryId: number;
+  workedAt: string;
+  planName: string;
+  greenhouseName: string;
+  cropName: string;
+  varietyName: string;
+  growthStage: string | null;
+  taskCount: number;
+  incompleteTaskCount: number;
+}
+
+/** 재배일지 상세 (GET /api/cultivation-diaries/{id}의 diary) */
+export interface DiaryDetail {
+  diaryId: number;
+  planId: number;
+  planName: string;
+  greenhouseName: string;
+  cropName: string;
+  varietyName: string;
+  workedAt: string;
+  growthStage: string | null;
+  /** 문자열 또는 {항목: 값} 형태 */
+  stageChangeReason: string | Record<string, string> | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/** BE 작업 한 건 */
+export interface DiaryTaskResponse {
+  taskId: number;
+  taskName: string;
+  taskType: string;
+  /** 'YYYY-MM-DDTHH:mm:ss' */
+  taskTime: string;
+  taskStatus: TaskStatus;
+  taskContent: string | null;
+}
+
+/** 등록·수정 때 보내는 작업 (새 작업은 taskId가 null) */
+export interface DiaryTaskInput {
+  taskId: number | null;
+  taskName: string;
+  taskType: string;
+  taskTime: string;
+  taskStatus: string;
+  taskContent: string;
+}
+
+/** 화면에서 다루는 작업. 사진은 아직 서버에 저장하지 않고 미리보기 주소만 가진다. */
+export interface Task {
+  /** 서버 작업은 숫자 문자열, 새로 추가한 작업은 'NEW-...' */
+  key: string;
+  name: string;
+  type: string;
+  /** 'HH:mm'. 비어 있으면 미입력 */
+  time: string;
+  status: TaskStatus | '';
+  content: string;
+  photos: string[];
+}
+
+/** 일지를 쓸 수 있는 작기 (GET /api/cultivation-diaries/plans) */
+export interface DiaryPlan {
+  planId: number;
+  planName: string;
+  greenhouseName: string;
+  cropName: string;
+  varietyName: string;
+  actualStartDate: string;
+}
+
+/** 작업일에 고를 수 있는 생육단계 (GET .../plans/{planId}/stages) */
+export interface StageOptions {
+  currentStage: string;
+  /** 다음 단계로 넘어갈 수 있으면 그 단계 이름 */
+  nextStage: string | null;
+  /** 그 날짜에 이미 일지가 있으면 true */
+  duplicate?: boolean;
+}
+
+export interface DiaryFilters {
+  planName: string;
+  greenhouseName: string;
+  cropName: string;
+  varietyName: string;
+  workedDate: string;
+}
+
+/** 작업 템플릿 (현재는 화면에만 저장되고 새로고침하면 사라진다) */
+export interface TaskTemplate {
+  label: string;
+  name: string;
+  type: string;
+  content: string;
+}

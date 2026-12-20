@@ -1,0 +1,92 @@
+import { useRef, useState } from 'react';
+import { DIARY_PHOTO_LIMIT } from '../types';
+import { PhotoGallery } from './PhotoGallery';
+
+interface Props {
+  photos: string[];
+  /** 일지 전체 사진 수 (한도 검사용) */
+  totalPhotos: number;
+  taskName: string;
+  onChange: (photos: string[]) => void;
+}
+
+/**
+ * 작업 사진 촬영·불러오기·삭제.
+ * 사진 업로드 API가 아직 없어서 고른 사진은 브라우저 미리보기 주소(blob:)로만 들고 있다.
+ */
+export function TaskPhotoEditor({ photos, totalPhotos, taskName, onChange }: Props) {
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
+  const [index, setIndex] = useState(0);
+  const [warning, setWarning] = useState('');
+
+  function addFiles(fileList: FileList | null) {
+    const files = [...(fileList ?? [])].filter(file => file.type.startsWith('image/'));
+    setWarning('');
+    if (totalPhotos + files.length > DIARY_PHOTO_LIMIT) {
+      setWarning(`사진은 일지당 최대 ${DIARY_PHOTO_LIMIT}장까지 추가할 수 있습니다.`);
+      return;
+    }
+    if (!files.length) return;
+    setIndex(photos.length);
+    onChange([...photos, ...files.map(file => URL.createObjectURL(file))]);
+  }
+
+  function removeCurrent() {
+    setWarning('');
+    const current = Math.min(index, photos.length - 1);
+    URL.revokeObjectURL(photos[current]);
+    onChange(photos.filter((_, position) => position !== current));
+    setIndex(Math.max(0, Math.min(current, photos.length - 2)));
+  }
+
+  return (
+    <section className="field wide diary-photo-editor">
+      <div className="diary-photo-heading">
+        <strong>작업 사진</strong>
+        <span className="diary-photo-count">{photos.length}장</span>
+      </div>
+      <div className="diary-photo-preview">
+        <PhotoGallery photos={photos} index={index} onIndexChange={setIndex} taskName={taskName || '새 작업'} />
+      </div>
+      <p className="diary-photo-warning" role="alert">
+        {warning}
+      </p>
+      <div className="diary-photo-actions">
+        <button className="btn" type="button" onClick={() => camera.current?.click()}>
+          촬영하기
+        </button>
+        <input
+          ref={camera}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={event => {
+            addFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+        <button className="btn" type="button" onClick={() => library.current?.click()}>
+          불러오기
+        </button>
+        <input
+          ref={library}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={event => {
+            addFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+        {photos.length > 0 && (
+          <button className="btn diary-photo-remove" type="button" onClick={removeCurrent}>
+            사진 삭제
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

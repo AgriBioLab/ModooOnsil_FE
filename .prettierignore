@@ -1,0 +1,6 @@
+dist/
+node_modules/
+package-lock.json
+# legacy에서 옮겨 온 CSS는 원본 모양을 유지한다
+*.css
+.github/
