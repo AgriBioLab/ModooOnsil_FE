@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { useAuth } from '../auth/auth';
-import { certificationBadge } from '../auth/certification';
 import { BrandLockup } from '../components/BrandLockup';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/toast';
@@ -9,7 +8,6 @@ import { useToast } from '../components/toast';
 export function Topbar({ menuOpen, onToggleMenu }: { menuOpen: boolean; onToggleMenu: () => void }) {
   const { member, logout } = useAuth();
   const notify = useToast();
-  const badge = certificationBadge(member?.certification);
   const greeting = member?.displayName?.trim() ? `${member.displayName.trim()}님` : '';
 
   async function handleLogout() {
@@ -44,9 +42,6 @@ export function Topbar({ menuOpen, onToggleMenu }: { menuOpen: boolean; onToggle
           <Link id="userName" to="/mypage" title={greeting}>
             {greeting}
           </Link>
-          <span id="userCertification" data-cert={badge.state}>
-            {badge.label}
-          </span>
         </span>
         <Link id="myInfoButton" className="btn xs header-btn" to="/mypage">
           내정보

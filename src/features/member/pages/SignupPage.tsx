@@ -4,26 +4,22 @@ import { BrandLockup } from '../../../shared/components/BrandLockup';
 import { StepIndicator, KrdsLink } from '../../../shared/components/Krds';
 import { isConflict, register } from '../api';
 import type { Feedback } from '../components/AuthField';
-import { SignupCertificationStep } from '../components/SignupCertificationStep';
 import { SignupMemberStep } from '../components/SignupMemberStep';
 import { EMPTY_DRAFT, optional, type SignupField } from '../signup';
 
-const STEPS = ['회원정보 입력', '농업경영체 인증', '완료'];
+const STEPS = ['회원정보 입력', '완료'];
 
 interface Completed {
   farmName: string;
   displayName: string;
   username: string;
-  certification: string;
 }
 
-/** 회원가입: 1) 회원정보 입력 → 2) 농업경영체 인증(선택) → 3) 완료 */
+/** 회원가입: 1) 회원정보 입력 → 2) 완료 */
 export function SignupPage() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [businessNumber, setBusinessNumber] = useState('');
-  const [certRequested, setCertRequested] = useState(false);
-  const [conflict, setConflict] = useState<Partial<Record<SignupField, Feedback>>>();
+  const [conflict, setConflict] = useState<{ count: number; feedback: Partial<Record<SignupField, Feedback>> }>();
   const [completed, setCompleted] = useState<Completed>();
   const stepTitle = useRef<HTMLHeadingElement>(null);
   const focusedStep = useRef(step);
@@ -36,8 +32,6 @@ export function SignupPage() {
   }, [step]);
 
   async function submit() {
-    // 인증 요청 버튼을 누르지 않았어도 등록번호가 있으면 함께 보내 "인증 대기중"으로 가입한다.
-    const number = businessNumber.trim();
     try {
       await register({
         farmName: draft.farmName.trim(),
@@ -50,22 +44,23 @@ export function SignupPage() {
         addressDetail: optional(draft.addressDetail),
         mainCrop: optional(draft.mainCrop),
         description: optional(draft.description),
-        businessNumber: number || null,
       });
     } catch (error) {
       if (!isConflict(error)) throw error;
-      setConflict({ username: { message: '이미 사용 중인 아이디 또는 이메일입니다.', state: 'error' } });
-      setStep(0);
+      // 폼을 다시 그려 아이디 칸에 오류를 보여 준다.
+      setConflict(current => ({
+        count: (current?.count ?? 0) + 1,
+        feedback: { username: { message: '이미 사용 중인 아이디 또는 이메일입니다.', state: 'error' } },
+      }));
       return;
     }
     setCompleted({
       farmName: draft.farmName.trim(),
       displayName: draft.displayName.trim(),
       username: draft.username.trim(),
-      certification: number ? '인증 대기중' : '미인증',
     });
     setDraft(EMPTY_DRAFT);
-    setStep(2);
+    setStep(1);
   }
 
   return (
@@ -97,29 +92,14 @@ export function SignupPage() {
           <div className="panel-body">
             {step === 0 && (
               <SignupMemberStep
-                key={conflict ? 'conflict' : 'form'}
+                key={conflict?.count ?? 0}
                 draft={draft}
                 onChange={setDraft}
-                initialFeedback={conflict}
-                onNext={() => {
-                  setConflict(undefined);
-                  setStep(1);
-                }}
-              />
-            )}
-            {step === 1 && (
-              <SignupCertificationStep
-                businessNumber={businessNumber}
-                requested={certRequested}
-                onChange={(value, requested) => {
-                  setBusinessNumber(value);
-                  setCertRequested(requested);
-                }}
-                onPrevious={() => setStep(0)}
+                initialFeedback={conflict?.feedback}
                 onSubmit={submit}
               />
             )}
-            {step === 2 && completed && (
+            {step === 1 && completed && (
               <div className="login-form">
                 <p className="signup-complete-copy">회원가입이 완료되었습니다.</p>
                 <dl className="profile-facts">
@@ -129,8 +109,6 @@ export function SignupPage() {
                   <dd>{completed.displayName}</dd>
                   <dt>아이디</dt>
                   <dd>{completed.username}</dd>
-                  <dt>농업경영체 인증</dt>
-                  <dd>{completed.certification}</dd>
                 </dl>
                 <div className="signup-actions">
                   <KrdsLink to="/login">로그인으로 이동</KrdsLink>

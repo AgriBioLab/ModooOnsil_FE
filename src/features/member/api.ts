@@ -17,7 +17,6 @@ export interface Registration {
   addressDetail: string | null;
   mainCrop: string | null;
   description: string | null;
-  businessNumber: string | null;
 }
 
 /** 회원가입. 아이디·이메일이 이미 있으면 ApiError(409) */
@@ -35,11 +34,6 @@ export function updateFarm(farm: FarmProfile) {
 /** 회원정보 수정. 이메일이 이미 있으면 ApiError(409) */
 export function updateProfile(profile: MemberProfile) {
   return request<Member>('/api/auth/me/profile', { method: 'PUT', body: profile });
-}
-
-/** 농업경영체 인증 요청. 이미 신청했거나 인증된 회원이면 ApiError(409) */
-export function requestCertification(businessNumber: string) {
-  return request<Member>('/api/auth/me/certification', { method: 'PUT', body: { businessNumber } });
 }
 
 /** 비밀번호 변경. 현재 비밀번호가 틀리면 ApiError(409) */

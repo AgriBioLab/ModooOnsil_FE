@@ -222,27 +222,6 @@
   font-weight: 700;
 }
 
-#userCertification:not(:empty) {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary-pressed);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-#userCertification[data-cert='pending'] {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-#userCertification[data-cert='none'] {
-  background: #f1f5f9;
-  color: #475569;
-}
-
 .topbar .btn {
   background: #ffffff;
   border-color: var(--line);

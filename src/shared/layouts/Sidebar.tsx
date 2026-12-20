@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth';
-import { certificationBadge } from '../auth/certification';
 import { BrandLockup } from '../components/BrandLockup';
 import { Icon } from '../components/Icon';
 import { MENU_GROUPS, currentMenuLink } from './menu';
@@ -20,7 +19,6 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const panel = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const active = currentMenuLink(pathname, search);
-  const badge = certificationBadge(member?.certification);
 
   // 열리면 닫기 버튼에 포커스를 두고, Tab 키가 메뉴 안에서만 돌게 한다.
   useEffect(() => {
@@ -72,9 +70,6 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <div className="sidebar-user-bar" aria-label="로그인 계정 요약">
           <div className="sidebar-user-meta">
             <strong>{member?.displayName}</strong>
-            <span className="sidebar-cert-badge" data-cert={badge.state}>
-              {badge.label}
-            </span>
           </div>
           <div className="sidebar-user-farm">{member?.farmName}</div>
         </div>

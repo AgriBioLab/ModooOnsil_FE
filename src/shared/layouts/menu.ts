@@ -45,7 +45,6 @@ export const MENU_GROUPS: MenuGroup[] = [
     icon: 'member',
     links: [
       { label: '농장정보', to: '/mypage' },
-      { label: '농업경영체 인증', to: '/mypage?tab=cert' },
       { label: '농민 회원정보', to: '/mypage?tab=pw' },
     ],
   },
@@ -84,7 +83,7 @@ export function currentTab(pathname: string): string {
 export function currentMenuLink(pathname: string, search: string): string | undefined {
   const tab = new URLSearchParams(search).get('tab');
   if (pathname === '/mypage') {
-    return tab === 'cert' ? '/mypage?tab=cert' : tab === 'pw' ? '/mypage?tab=pw' : '/mypage';
+    return tab === 'pw' ? '/mypage?tab=pw' : '/mypage';
   }
   const candidates = MENU_GROUPS.flatMap(group => group.links.map(link => link.to)).filter(to =>
     to.endsWith('/new') ? pathname === to : isUnder(pathname, to) && !pathname.endsWith('/new'),

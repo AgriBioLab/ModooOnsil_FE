@@ -11,16 +11,19 @@ interface Props {
   onChange: (draft: SignupDraft) => void;
   /** 다른 단계에서 돌아올 때 보여 줄 오류 (예: 가입 시 아이디 중복) */
   initialFeedback?: Partial<Record<SignupField, Feedback>>;
-  onNext: () => void;
+  /** 가입 요청. 실패하면 오류를 던진다. */
+  onSubmit: () => Promise<void>;
 }
 
 const OPTIONAL_FIELDS: SignupField[] = ['email', 'phone', 'mainCrop', 'address', 'addressDetail', 'description'];
 
-/** 회원가입 1단계: 회원정보 입력 */
-export function SignupMemberStep({ draft, onChange, initialFeedback = {}, onNext }: Props) {
+/** 회원가입 회원정보 입력 폼. 통과하면 바로 가입한다. */
+export function SignupMemberStep({ draft, onChange, initialFeedback = {}, onSubmit }: Props) {
   const notify = useToast();
   const [feedback, setFeedback] = useState<Partial<Record<SignupField, Feedback>>>(initialFeedback);
   const [addressTyping, setAddressTyping] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [optionalOpen, setOptionalOpen] = useState(() => OPTIONAL_FIELDS.some(field => draft[field]));
 
   const showError = (field: SignupField, message: string) => setFeedback(current => ({ ...current, [field]: { message, state: 'error' } }));
@@ -61,8 +64,9 @@ export function SignupMemberStep({ draft, onChange, initialFeedback = {}, onNext
     }
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     const errors = Object.entries(validateDraft(draft)).filter(([, message]) => message) as [SignupField, string][];
     errors.forEach(([field, message]) => showError(field, message));
     if (errors.length) {
@@ -70,7 +74,14 @@ export function SignupMemberStep({ draft, onChange, initialFeedback = {}, onNext
       document.getElementById(fieldId(errors[0][0]))?.focus();
       return;
     }
-    onNext();
+    setSubmitting(true);
+    setSaveError('');
+    try {
+      await onSubmit();
+    } catch {
+      setSaveError('가입 정보를 저장하지 못했습니다. 다시 시도하세요.');
+      setSubmitting(false);
+    }
   }
 
   /** 입력칸 공통 속성 */
@@ -172,8 +183,13 @@ export function SignupMemberStep({ draft, onChange, initialFeedback = {}, onNext
         </details>
       </div>
       <div className="signup-actions">
-        <KrdsButton type="submit">다음</KrdsButton>
+        <KrdsButton type="submit" disabled={submitting}>
+          가입하기
+        </KrdsButton>
       </div>
+      <p className="auth-feedback" role="alert" data-state="error">
+        {saveError}
+      </p>
     </form>
   );
 }
