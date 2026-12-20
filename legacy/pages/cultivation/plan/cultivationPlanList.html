@@ -9,13 +9,14 @@
       <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
-      <script src="/js/common.js?v=20261216-mobile" defer></script>
+      <script src="/js/common.js?v=20261218-cert-label" defer></script>
 
-    <link rel="stylesheet" href="/css/cultivationPlan.css" />
-    <script src="/js/cultivationPlan.js?v=20261215-jwt" defer></script>
+    <link rel="stylesheet" href="/css/cultivationPlan.css?v=20261218-end-height" />
+    <script src="/js/cultivationPlan.js?v=20261218-form-options" defer></script>
     <meta name="theme-color" content="#267337" />
-    <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
+    <link rel="stylesheet" href="/css/mobile.css?v=20261218-greenhouse-profile" />
+    <script src="/js/mobile.js?v=20261218-greenhouse-profile" defer></script>
+    <link rel="stylesheet" href="/css/action-feedback.css?v=20261218" />
   </head>
 
   <body data-page="cycle-list" data-page-create="cycle-create" data-route="/cultivation-plans" data-route-key="plan">
@@ -183,7 +184,7 @@
   </div>
   <div class="header-account" aria-label="로그인 사용자 정보">
     <span class="header-identity">
-      <strong id="userName"></strong>
+      <a id="userName" href="/mypage"></a>
       <span id="userCertification"></span>
     </span>
     <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
@@ -297,7 +298,6 @@
                     <p class="panel-title" id="planDetailName">—</p>
                     <span class="krds-badge bg-light-gray hidden" id="planStatusBadge"></span>
                   </div>
-                  <span class="counter" id="planDetailSummary">—</span>
                 </div>
 
                 <div class="panel-body">
@@ -305,28 +305,19 @@
 
                   <form id="endPlanForm" class="plan-end-form" novalidate hidden>
                     <label for="endReason">종료 사유</label>
-                    <textarea class="ctrl" id="endReason" name="endReason" rows="3" required maxlength="1000"></textarea>
                     <div class="plan-end-actions">
+                      <textarea class="ctrl" id="endReason" name="endReason" rows="1" required maxlength="1000"></textarea>
                       <button type="submit" class="btn main">종료</button>
                     </div>
                   </form>
                 </div>
               </section>
 
-              <!-- 시작 · 삭제 인라인 확인 바 -->
-              <div class="plan-delete-confirm" id="planActionConfirm" role="alert" hidden>
-                <span id="planActionMessage"></span>
-                <button type="button" class="btn" id="planActionCancel">취소</button>
-                <button type="button" class="btn main" id="planActionOk">확인</button>
-              </div>
-
               <!-- 하단 액션 버튼 -->
-              <div class="module-actions">
-                <div class="module-actions-left">
-                  <a class="btn" href="/cultivation-plans">목록</a>
-                </div>
-                <a class="btn" id="editPlan" href="#" data-href="/cultivation-plans/{id}/edit" hidden>수정</a>
+              <div class="module-actions detail-action-bar">
+                <a class="btn" href="/cultivation-plans">목록</a>
                 <button type="button" class="btn danger" id="deletePlan" hidden>삭제</button>
+                <a class="btn main" id="editPlan" href="#" data-href="/cultivation-plans/{id}/edit" hidden>수정</a>
                 <button type="button" class="btn main" id="startPlan" hidden>시작</button>
               </div>
             </section>
@@ -336,23 +327,20 @@
               <form id="planForm" class="panel">
                 <fieldset id="planFields" disabled>
                   <div class="list-filter-strip">
-                    <label class="list-ctrl-field">작기계획명
+                    <label class="list-ctrl-field"><span>작기계획명 <span class="required" aria-hidden="true">*</span></span>
                       <input class="ctrl" name="planName" maxlength="100" required />
                     </label>
-                    <label class="list-ctrl-field">온실
+                    <label class="list-ctrl-field"><span>온실 <span class="required" aria-hidden="true">*</span></span>
                       <select class="ctrl" name="greenhouseId" required></select>
                     </label>
-                    <label class="list-ctrl-field">품목 · 품종
+                    <label class="list-ctrl-field"><span>품목 · 품종 <span class="required" aria-hidden="true">*</span></span>
                       <select class="ctrl" name="cropId" required></select>
                     </label>
-                    <label class="list-ctrl-field">생육 단계 기준
-                      <select class="ctrl" name="standardId" required disabled></select>
+                    <label class="list-ctrl-field"><span>예정 시작 <span class="required" aria-hidden="true">*</span></span>
+                      <input class="ctrl" type="date" name="plannedStartDate" required />
                     </label>
-                    <label class="list-ctrl-field">예정 시작
-                      <input class="ctrl" type="datetime-local" name="plannedStartDate" required step="1" />
-                    </label>
-                    <label class="list-ctrl-field">예정 종료
-                      <input class="ctrl" type="datetime-local" name="plannedEndDate" required step="1" />
+                    <label class="list-ctrl-field"><span>예정 종료 <span class="required" aria-hidden="true">*</span></span>
+                      <input class="ctrl" type="date" name="plannedEndDate" required />
                     </label>
                   </div>
                 </fieldset>

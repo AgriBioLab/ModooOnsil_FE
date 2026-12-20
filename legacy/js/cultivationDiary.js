@@ -6,6 +6,8 @@
     apiFetch,
     ready,
     notify,
+    confirmAction,
+    navigateWithResult,
     escapeHtml,
     currentMember,
     showAccount,
@@ -656,37 +658,31 @@
     const counterEl = document.getElementById('detailTaskCounter');
     if (counterEl) {
       counterEl.textContent =
-        `${diary.tasks.length}건 · 완료 ${doneCount} / 미완료 ${diary.tasks.length - doneCount}${dateMeta ? ` · ${dateMeta}` : ''}`;
+        `${diary.tasks.length}건 · 완료 ${doneCount} / 미완료 ${diary.tasks.length - doneCount}`;
+    }
+
+    const dateEl = document.getElementById('detailTaskDates');
+    if (dateEl) {
+      dateEl.textContent = dateMeta;
+      dateEl.hidden = !dateMeta;
     }
 
     const taskListEl = document.getElementById('detailTaskList');
     if (taskListEl) renderTaskBrowser(taskListEl, diary.tasks);
 
-    const deleteBox = document.getElementById('detailDeleteConfirm');
-    const deleteBtn = document.getElementById('detailDelete');
-    const cancelBtn = document.getElementById('detailDeleteCancel');
-    const confirmBtn = document.getElementById('detailDeleteOk');
-
-    if (deleteBtn && deleteBox) {
-      deleteBtn.addEventListener('click', () => deleteBox.classList.remove('hidden'));
-    }
-    if (cancelBtn && deleteBox) {
-      cancelBtn.addEventListener('click', () => deleteBox.classList.add('hidden'));
-    }
-    if (confirmBtn) {
-      confirmBtn.addEventListener('click', async () => {
-        confirmBtn.disabled = true;
-        try {
-          await request('/' + diary.diaryId, 'DELETE');
-          notify('재배일지작업을 삭제했습니다.');
-          location.href = '/cultivation-diaries';
-        } catch (failure) {
-          notify(failure.message);
-        } finally {
-          confirmBtn.disabled = false;
-        }
-      });
-    }
+    const deleteButton = document.getElementById('detailDelete');
+    deleteButton?.addEventListener('click', async () => {
+      const label = [diary.workDate, diary.planName].filter(Boolean).join(' · ');
+      if (!await confirmAction('재배일지 삭제', `‘${label}’ 일지를 삭제할까요?`, '삭제')) return;
+      deleteButton.disabled = true;
+      try {
+        await request('/' + encodeURIComponent(diary.diaryId), 'DELETE');
+        navigateWithResult('/cultivation-diaries', '재배일지작업을 삭제했습니다.');
+      } catch (failure) {
+        notify(failure.message);
+        deleteButton.disabled = false;
+      }
+    });
   }
 
   // === 4. 등록 · 수정 화면 (/cultivation-diaries/new, /cultivation-diaries/{id}/edit) ===
@@ -823,21 +819,6 @@
     addTemplate.addEventListener('click', () => showForm());
     let hasEdits = () => false;
     let returnFocus;
-    const confirmSheet = document.getElementById('diaryTemplateConfirm');
-    function confirmAction(heading, message, action, hint = '') {
-      if (confirmSheet.open) return Promise.resolve(false);
-      document.getElementById('diaryTemplateConfirmTitle').textContent = heading;
-      document.getElementById('diaryTemplateConfirmMessage').textContent = message;
-      const hintElement = document.getElementById('diaryTemplateConfirmHint');
-      hintElement.textContent = hint;
-      hintElement.hidden = !hint;
-      document.getElementById('diaryTemplateConfirmAction').textContent = action;
-      confirmSheet.returnValue = 'cancel';
-      return new Promise(resolve => {
-        confirmSheet.addEventListener('close', () => resolve(confirmSheet.returnValue === 'confirm'), { once: true });
-        confirmSheet.showModal();
-      });
-    }
     const confirmDiscard = () => confirmAction('작성 내용 버리기', '작성 내용을 버릴까요?', '버리기');
     function hidePanel(restoreFocus = true) {
       dialog.close();
@@ -863,7 +844,7 @@
       addTemplate.hidden = false;
       body.innerHTML = `
         <form class="diary-template-search" role="search" aria-label="작업 템플릿 검색">
-          <input class="ctrl" type="search" name="keyword" aria-label="템플릿명, 작업명, 작업유형, 작업내용 검색" placeholder="템플릿명, 작업명, 유형, 작업내용 키워드로 검색하세요" />
+          <input class="ctrl" type="search" name="keyword" aria-label="템플릿명, 작업명, 작업유형, 작업내용 검색" placeholder="템플릿명, 작업명, 유형, 작업내용" />
           <button class="btn" type="submit">검색</button>
         </form>
         <div class="diary-template-results"></div>`;
@@ -901,7 +882,7 @@
         if (keyword) {
           empty.innerHTML = '<p>검색 결과가 없습니다.</p>';
         } else {
-          empty.innerHTML = '<p>저장된 템플릿이 없습니다.</p><button class="btn main" type="button">템플릿 추가</button>';
+          empty.innerHTML = '<p>저장된 템플릿이 없습니다.</p><button class="btn main" type="button">템플릿 등록</button>';
           empty.querySelector('button').addEventListener('click', () => showForm());
         }
         results.append(empty);
@@ -956,7 +937,7 @@
     }
     function showForm(initial = {}, index = -1, fromTask = false) {
       addTemplate.hidden = true;
-      title.textContent = index >= 0 ? '템플릿 수정' : fromTask ? '템플릿으로 저장' : '템플릿 추가';
+      title.textContent = index >= 0 ? '템플릿 수정' : '템플릿 등록';
       body.innerHTML = `<form class="diary-template-form">
         <label>템플릿 이름 *<input class="ctrl" name="label" maxlength="100" required /></label>
         <label>작업명 *<input class="ctrl" name="name" maxlength="100" required /></label>
@@ -1007,9 +988,9 @@
         }
         if (index >= 0) templates[index] = item;
         else templates.push(item);
-        notify(index >= 0 ? '템플릿을 수정했습니다.' : '템플릿을 저장했습니다.');
         if (fromTask) hidePanel();
         else showList();
+        notify(index >= 0 ? '템플릿을 수정했습니다.' : '템플릿을 저장했습니다.');
       });
     }
     function apply(item) {
@@ -1204,8 +1185,7 @@
         diaryId = result.diaryId;
       }
 
-      notify(editDiary ? '재배일지작업을 수정했습니다.' : '재배일지작업을 등록했습니다.');
-      location.href = `/cultivation-diaries/${encodeURIComponent(diaryId)}`;
+      navigateWithResult(`/cultivation-diaries/${encodeURIComponent(diaryId)}`, editDiary ? '재배일지작업을 수정했습니다.' : '재배일지작업을 등록했습니다.');
     } catch (failure) {
       showFormError(failure.message);
     } finally {

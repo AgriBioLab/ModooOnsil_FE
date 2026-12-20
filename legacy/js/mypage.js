@@ -57,8 +57,7 @@
     }
 
     function updateProfileValues() {
-      const rawCert = user.certification || '미인증';
-      const certification = rawCert === '인증중' ? '인증 대기중' : rawCert;
+      const certification = actions.normalizeCertification(user.certification) || '미인증';
       const complete = certification === '인증';
       const pending = certification === '인증 대기중';
       const values = {
@@ -321,6 +320,7 @@
     const crumb = document.getElementById('crumb');
     const profile = createProfilePage(main, {
       notify: common.notify,
+      normalizeCertification: common.normalizeCertification,
       updateAccount: () => common.showAccount(member),
       openTab
     });

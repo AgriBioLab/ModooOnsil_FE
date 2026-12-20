@@ -867,8 +867,6 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 #baseFields > .field:first-child { grid-column: 1 / -1; }
 #baseFields > .field { min-width: 0; }
 
-.diary-template-confirm p { margin: 8px 0; overflow-wrap: anywhere; }
-.diary-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 .diary-task-switch[hidden] { display: none; }
 .diary-task-switch > summary {
@@ -887,16 +885,6 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 #diaryList .diary-card-link::before { content: ""; position: absolute; inset: 0; border-radius: 12px; z-index: 1; }
 #diaryList .diary-card-link:focus-visible::before { outline: 2px solid currentColor; outline-offset: -2px; }
 
-.editor-shell .form-actions.diary-detail-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.diary-detail-actions > .btn { width: 100%; min-width: 0; }
-.diary-detail-actions #detailDelete {
-  color: var(--krds-light-color-text-danger, #bd2c0f);
-  border-color: var(--krds-light-color-border-danger-light, #f7afa1);
-}
 
 #diaryList .diary-table.is-card-table tbody td.is-title,
 #diaryList .diary-table.is-card-table tbody td.diary-card-plan {
@@ -908,6 +896,10 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 }
 #diaryList .diary-card-plan::before { display: none; }
 #diaryList .diary-card-preview {
+  background-color: var(--soft);
+  border-radius: 6px;
+  padding: 0 8px;
+  border-block: 5px solid var(--soft);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

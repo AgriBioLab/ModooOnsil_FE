@@ -85,8 +85,12 @@
       backdrop.className = 'sidebar-backdrop';
       backdrop.id = 'sidebarBackdrop';
       backdrop.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(backdrop);
     }
+
+    const drawerFrame = document.createElement('div');
+    drawerFrame.className = 'sidebar-frame';
+    drawerFrame.append(backdrop, sidebar);
+    document.body.appendChild(drawerFrame);
 
     // 모바일 전용 서비스: 화면 폭과 관계없이 사이드바는 항상 드로어(하단 탭바의 "더보기")로 동작한다.
     const mobileQuery = window.matchMedia('all');
@@ -157,7 +161,7 @@
       toggleBtn.setAttribute('aria-expanded', 'false');
       syncDrawerAccessibility();
       if (restoreFocus && mobileQuery.matches) {
-        toggleBtn.focus({ preventScroll: true });
+        (document.getElementById('appTabbarMore') || toggleBtn).focus({ preventScroll: true });
       }
     };
 
@@ -208,9 +212,72 @@
   });
 
   // === 2. 알림 토스트 · 인증 배지 · 계정 바인딩 ===
+  const resultToastKey = 'modooonsil.action-result';
+  function navigateWithResult(url, message) {
+    try {
+      const destination = new URL(url, location.href);
+      sessionStorage.setItem(resultToastKey, JSON.stringify({ path: destination.pathname, message }));
+    } catch {
+      notify(message);
+    }
+    location.assign(url);
+  }
+
+  function restoreResultToast() {
+    try {
+      const result = JSON.parse(sessionStorage.getItem(resultToastKey) || 'null');
+      if (result?.path !== location.pathname) return;
+      sessionStorage.removeItem(resultToastKey);
+      notify(result.message);
+    } catch {
+      // Navigation can still succeed when session storage is unavailable.
+    }
+  }
+
+  let actionConfirmation;
+  function confirmAction(heading, message, action, hint = '', danger = true) {
+    if (!actionConfirmation) {
+      actionConfirmation = document.createElement('dialog');
+      actionConfirmation.className = 'action-confirm-sheet';
+      actionConfirmation.setAttribute('aria-labelledby', 'action-confirm-title');
+      actionConfirmation.setAttribute('aria-describedby', 'action-confirm-message action-confirm-hint');
+      actionConfirmation.innerHTML = `
+        <div class="action-confirm-header">
+          <h2 id="action-confirm-title"></h2>
+          <form method="dialog" data-confirm-close><button class="btn" value="cancel">닫기</button></form>
+        </div>
+        <p id="action-confirm-message"></p>
+        <p id="action-confirm-hint" class="muted" hidden></p>
+        <form method="dialog" class="action-confirm-buttons">
+          <button class="btn" value="cancel" autofocus>취소</button>
+          <button class="btn" value="confirm"></button>
+        </form>`;
+      document.body.append(actionConfirmation);
+    }
+    const sheet = actionConfirmation;
+    if (sheet.open) return Promise.resolve(false);
+    sheet.querySelector('#action-confirm-title').textContent = heading;
+    sheet.querySelector('#action-confirm-message').textContent = message;
+    const hintElement = sheet.querySelector('#action-confirm-hint');
+    hintElement.textContent = hint;
+    hintElement.hidden = !hint;
+    const confirm = sheet.querySelector('[value="confirm"]');
+    confirm.textContent = action;
+    sheet.querySelector('[data-confirm-close]').hidden = action === '삭제';
+    confirm.classList.toggle('danger', danger);
+    confirm.classList.toggle('main', !danger);
+    sheet.returnValue = 'cancel';
+    return new Promise(resolve => {
+      sheet.addEventListener('close', () => resolve(sheet.returnValue === 'confirm'), { once: true });
+      sheet.showModal();
+    });
+  }
+
   function notify(message) {
     const notice = document.getElementById('toast');
     if (!notice) return;
+    const openDialog = [...document.querySelectorAll('dialog[open]')].at(-1);
+    (openDialog || document.body).append(notice);
     notice.textContent = message;
     notice.classList.remove('hidden');
     clearTimeout(toastTimer);
@@ -271,7 +338,12 @@
     }
   }
 
-  function resolveCertificationDisplay(certification) {
+  function normalizeCertification(certification) {
+    return certification === '인증중' ? '인증 대기중' : certification;
+  }
+
+  function resolveCertificationDisplay(value) {
+    const certification = normalizeCertification(value);
     const label = certification === '인증' ? '농업경영체 인증회원' : certification || '';
     if (!label) return { label: '', state: '' };
     if (certification === '인증') return { label, state: 'certified' };
@@ -288,7 +360,12 @@
   function showAccount(member) {
     const { label, state } = resolveCertificationDisplay(member.certification);
     const userNameEl = document.getElementById('userName');
-    if (userNameEl) userNameEl.textContent = member.displayName;
+    if (userNameEl) {
+      const name = member.displayName?.trim();
+      const greeting = name ? `${name}님` : '';
+      userNameEl.textContent = greeting;
+      userNameEl.title = greeting;
+    }
     applyCertificationBadge(document.getElementById('userCertification'), label, state);
 
     const sidebarUserName = document.getElementById('sidebarUserName');
@@ -404,11 +481,12 @@
     addButton('다음', page + 1, page === totalPages);
   }
 
+  document.addEventListener('DOMContentLoaded', restoreResultToast);
   requireLogin();
 
   window.ModooCommon = {
-    ready, notify, escapeHtml, checkResponse, fetchJson, setButtonsDisabled,
+    ready, notify, confirmAction, navigateWithResult, escapeHtml, checkResponse, fetchJson, setButtonsDisabled,
     apiFetch, saveToken, currentMember,
-    showAccount, bindAccount, setCurrentMenu, renderPagination
+    showAccount, normalizeCertification, bindAccount, setCurrentMenu, renderPagination
   };
 })();

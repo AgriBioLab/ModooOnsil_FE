@@ -149,19 +149,30 @@
 }
 
 .plan-end-form label {
+  grid-column: 1 / -1;
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
 }
 
 .plan-end-form .ctrl {
+  min-width: 0;
   width: 100%;
   resize: vertical;
 }
 
-.plan-end-actions {
-  display: flex;
-  justify-content: flex-end;
+.plan-end-form .plan-end-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.plan-end-form .plan-end-actions > .btn {
+  width: auto;
+  height: auto !important;
+  min-width: 64px;
+  padding-inline: 10px;
 }
 
 .plan-tablewrap-spaced {

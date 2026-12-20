@@ -11,13 +11,14 @@
       <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
       <link rel="stylesheet" href="/css/common.css?v=20261216-mobile" />
-      <script src="/js/common.js?v=20261216-mobile" defer></script>
+      <script src="/js/common.js?v=20261218-cert-label" defer></script>
 
-    <link rel="stylesheet" href="/css/greenhouse.css" />
-    <script src="/js/greenhouseForm.js?v=20261216-mobile" defer></script>
+    <link rel="stylesheet" href="/css/greenhouse.css?v=20261218-width-fit" />
+    <script src="/js/greenhouseForm.js?v=20261218-action-feedback" defer></script>
     <meta name="theme-color" content="#267337" />
-    <link rel="stylesheet" href="/css/mobile.css" />
-    <script src="/js/mobile.js?v=20261217-shared-nav" defer></script>
+    <link rel="stylesheet" href="/css/mobile.css?v=20261218-greenhouse-profile" />
+    <script src="/js/mobile.js?v=20261218-greenhouse-profile" defer></script>
+    <link rel="stylesheet" href="/css/action-feedback.css?v=20261218" />
   </head>
 
   <body data-page="gh-create" data-page-edit="gh-edit" data-route="/greenhouses" data-route-key="greenhouse">
@@ -185,7 +186,7 @@
   </div>
   <div class="header-account" aria-label="로그인 사용자 정보">
     <span class="header-identity">
-      <strong id="userName"></strong>
+      <a id="userName" href="/mypage"></a>
       <span id="userCertification"></span>
     </span>
     <a class="btn xs header-btn" href="/mypage" id="myInfoButton">내정보</a>
@@ -282,17 +283,18 @@
                   <div class="field">
                     <label for="ghArea">등록 면적 (㎡)</label>
                     <input class="ctrl" id="ghArea" type="number" inputmode="decimal" step="0.01" min="0" aria-describedby="ghAreaHint" />
-                    <p class="muted small" id="ghAreaHint">폭 × 길이 × 동 수로 자동 계산됩니다. 직접 고칠 수 있어요.</p>
+                    <p class="muted small" id="ghAreaHint">폭 × 길이 × 동 수로 자동 계산됩니다.</p>
                   </div>
 
                   <div class="field wide">
-                    <label for="ghImageUrl">온실 사진 URL</label>
-                    <input
-                      class="ctrl"
-                      id="ghImageUrl"
-                      type="text"
-                      maxlength="500"
-                      placeholder="이미지 URL을 입력하세요 (예: https://... 또는 /img/gh-a.jpg)" />
+                    <label for="ghPhotoFile">온실 사진</label>
+                    <input id="ghImageUrl" type="hidden" />
+                    <input id="ghPhotoFile" type="file" accept="image/*" hidden />
+                    <div class="gh-photo-actions">
+                      <button class="btn" id="ghPhotoPick" type="button">불러오기</button>
+                      <button class="btn" id="ghPhotoReset" type="button" hidden>선택 취소</button>
+                    </div>
+                    <p id="ghPhotoStatus" class="muted small" role="status" hidden></p>
                     <div class="gh-photo-box gh-photo-preview hidden" id="ghPhotoPreview">
                       <img
                         class="gh-detail-photo"

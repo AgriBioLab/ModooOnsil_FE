@@ -77,7 +77,6 @@ main {
 .site-footer,
 .topbar-title,
 .mobile-menu-btn,
-.header-identity,
 #myInfoButton {
   display: none !important;
 }
@@ -166,21 +165,48 @@ a.btn,
   gap: 6px;
 }
 
+.header-account .header-identity {
+  min-width: 0;
+  margin: 0;
+}
+.header-account #userName {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-account #userName:hover { text-decoration: underline; }
+.header-account #userName:empty { display: none; }
+.header-account #logoutButton { flex-shrink: 0; }
+
 .header-account .header-btn {
   padding: 0 12px;
   border-radius: 999px;
 }
 
-/* 드로어(더보기)는 화면 폭 안쪽에서 열린다 */
-.sidebar {
-  left: var(--app-gutter);
-}
-
-.sidebar-backdrop.is-open {
-  left: 0;
-  right: 0;
+/* Clip the sliding panel to the centered app viewport. */
+.sidebar-frame {
+  position: fixed;
+  inset: 0;
   max-width: var(--app-max);
   margin-inline: auto;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1200;
+}
+
+.sidebar-frame > .sidebar {
+  position: absolute;
+  left: 0;
+  max-width: 100%;
+}
+
+.sidebar-frame > .sidebar-backdrop {
+  position: absolute;
+  inset: 0;
 }
 
 .skip-link:not(:focus) {
@@ -202,7 +228,7 @@ a.btn,
   bottom: 0;
   z-index: 1100;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: calc(var(--tabbar-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
   border-top: 1px solid var(--line);
@@ -615,11 +641,6 @@ form.list-filter-strip[data-mobile-toggle] button[type='submit'] {
   font-weight: 700;
 }
 
-.plan-end-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 
 /* 6-4. 재배일지 작성: 작업 카드 */
 .editor-shell {

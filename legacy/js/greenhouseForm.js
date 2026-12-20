@@ -5,7 +5,7 @@
   const {
     apiFetch,
     ready,
-    notify,
+    navigateWithResult,
     currentMember,
     showAccount,
     bindAccount,
@@ -13,6 +13,10 @@
   } = window.ModooCommon;
 
   // === 1. 폼 상태 · 미리보기 유틸 ===
+
+  let pendingPhotoUrl = '';
+  let photoSelection = 0;
+  let photoLoading = false;
 
   function showFormError(message) {
     const errorBox = document.getElementById('ghErr');
@@ -137,6 +141,14 @@
 
   async function submitForm(isEdit, greenhouseId) {
     clearFormError();
+    if (photoLoading) {
+      showFormError('사진 미리보기를 불러오는 중입니다.');
+      return;
+    }
+    if (pendingPhotoUrl) {
+      showFormError('선택한 사진은 미리보기 상태입니다. 온실 정보만 저장하려면 사진 선택을 취소해 주세요.');
+      return;
+    }
     const payload = collectPayload();
     if (!payload) return;
 
@@ -165,11 +177,8 @@
 
       const saved = await response.json();
       const targetId = saved.greenhouseId ?? greenhouseId;
-      notify(isEdit ? '온실 정보를 수정했습니다.' : '온실을 등록했습니다.');
-
-      setTimeout(() => {
-        location.href = targetId != null ? `/greenhouses/${encodeURIComponent(targetId)}` : '/greenhouses';
-      }, 300);
+      const target = targetId != null ? `/greenhouses/${encodeURIComponent(targetId)}` : '/greenhouses';
+      navigateWithResult(target, isEdit ? '온실 정보를 수정했습니다.' : '온실을 등록했습니다.');
     } catch (error) {
       if (submitBtn) submitBtn.disabled = false;
       showFormError(error.message || '온실 정보를 저장하지 못했습니다.');
@@ -200,6 +209,63 @@
     }
   }
 
+  function bindPhotoPicker() {
+    const input = document.getElementById('ghPhotoFile');
+    const reset = document.getElementById('ghPhotoReset');
+    const status = document.getElementById('ghPhotoStatus');
+    const announce = message => {
+      status.textContent = message;
+      status.hidden = !message;
+    };
+    document.getElementById('ghPhotoPick').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const [file] = input.files;
+      input.value = '';
+      if (!file) return;
+      const selection = ++photoSelection;
+      photoLoading = false;
+      if (file.type && !file.type.startsWith('image/')) {
+        showFormError('이미지 파일을 선택해 주세요.');
+        return;
+      }
+      photoLoading = true;
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = url;
+      try {
+        await image.decode();
+      } catch {
+        URL.revokeObjectURL(url);
+        if (selection === photoSelection) {
+          photoLoading = false;
+          showFormError('이 사진을 열 수 없습니다.');
+        }
+        return;
+      }
+      if (selection !== photoSelection) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      if (pendingPhotoUrl) URL.revokeObjectURL(pendingPhotoUrl);
+      pendingPhotoUrl = url;
+      photoLoading = false;
+      clearFormError();
+      updatePhotoPreview(url);
+      reset.hidden = false;
+      announce(file.name + ' · 미리보기');
+    });
+    reset.addEventListener('click', () => {
+      photoSelection++;
+      photoLoading = false;
+      URL.revokeObjectURL(pendingPhotoUrl);
+      pendingPhotoUrl = '';
+      updatePhotoPreview(document.getElementById('ghImageUrl').value);
+      reset.hidden = true;
+      announce('');
+      clearFormError();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     const member = await currentMember();
     if (!member) {
@@ -223,9 +289,7 @@
     }
     bindAreaAutoFill();
 
-    document.getElementById('ghImageUrl')?.addEventListener('input', event => {
-      updatePhotoPreview(event.target.value.trim());
-    });
+    bindPhotoPicker();
 
     document.getElementById('ghForm')?.addEventListener('submit', event => {
       event.preventDefault();
