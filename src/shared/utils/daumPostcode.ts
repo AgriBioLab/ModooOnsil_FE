@@ -1,5 +1,5 @@
 // 카카오(다음) 우편번호 검색 팝업. 스크립트는 처음 쓸 때 한 번만 불러온다.
-const SCRIPT_URL = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+const SCRIPT_URL = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 
 interface PostcodeResult {
   roadAddress: string;
