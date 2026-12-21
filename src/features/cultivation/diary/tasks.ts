@@ -1,4 +1,13 @@
-import type { DiaryDetail, DiaryTaskInput, DiaryTaskResponse, Task } from './types';
+import type {
+  DiaryDetail,
+  DiaryTaskInput,
+  DiaryTaskResponse,
+  Task,
+  TaskTemplate,
+  TaskTemplateInput,
+  TaskTemplateResponse,
+  TemplateDraft,
+} from './types';
 
 const DEFAULT_TIME = '09:00';
 
@@ -56,6 +65,22 @@ export function toTaskInput(task: Task, workDate: string): DiaryTaskInput {
     taskStatus: task.status,
     taskContent: task.content,
   };
+}
+
+/** BE 작업 템플릿 → 화면 템플릿 */
+export function toTemplate(template: TaskTemplateResponse): TaskTemplate {
+  return {
+    id: template.templateId,
+    label: template.templateName,
+    name: template.taskName ?? '',
+    type: template.taskType ?? '',
+    content: template.taskContent ?? '',
+  };
+}
+
+/** 화면 템플릿 → 등록·수정 요청 값 */
+export function toTemplateInput(draft: TemplateDraft): TaskTemplateInput {
+  return { templateName: draft.label, taskName: draft.name, taskType: draft.type, taskContent: draft.content };
 }
 
 /** 생육단계 변경 사유를 한 줄 글로 (객체면 값들을 ' / '로 잇는다) */

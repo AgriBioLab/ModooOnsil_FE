@@ -100,10 +100,28 @@ export interface DiaryFilters {
   workedDate: string;
 }
 
-/** 작업 템플릿 (현재는 화면에만 저장되고 새로고침하면 사라진다) */
-export interface TaskTemplate {
+/** BE 작업 템플릿 한 건 (GET /api/task-templates) */
+export interface TaskTemplateResponse {
+  templateId: number;
+  memberId: number;
+  templateName: string;
+  taskName: string | null;
+  taskType: string | null;
+  taskContent: string | null;
+}
+
+/** 등록·수정 때 보내는 작업 템플릿 */
+export type TaskTemplateInput = Pick<TaskTemplateResponse, 'templateName' | 'taskName' | 'taskType' | 'taskContent'>;
+
+/** 등록·수정 폼에서 입력하는 템플릿 값 */
+export interface TemplateDraft {
   label: string;
   name: string;
   type: string;
   content: string;
+}
+
+/** 화면에서 다루는 작업 템플릿 */
+export interface TaskTemplate extends TemplateDraft {
+  id: number;
 }

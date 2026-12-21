@@ -37,7 +37,6 @@ export function DiaryFormPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [templates, setTemplates] = useState<TaskTemplate[]>([]);
   const [templateSheet, setTemplateSheet] = useState<TemplateSheetRequest | null>(null);
   const [voiceOpen, setVoiceOpen] = useState(false);
 
@@ -315,15 +314,7 @@ export function DiaryFormPage() {
           </section>
         </form>
       )}
-      {templateSheet && (
-        <TemplateSheet
-          request={templateSheet}
-          onClose={() => setTemplateSheet(null)}
-          templates={templates}
-          onTemplatesChange={setTemplates}
-          onApply={applyTemplate}
-        />
-      )}
+      {templateSheet && <TemplateSheet request={templateSheet} onClose={() => setTemplateSheet(null)} onApply={applyTemplate} />}
       {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
     </Page>
   );
