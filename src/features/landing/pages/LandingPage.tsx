@@ -6,11 +6,11 @@ import { Badge } from '../../../shared/components/Krds';
 
 const FEATURES: Array<{ title: string; icon: IconName }> = [
   { title: '재배일지', icon: 'diary' },
-  { title: '작기계획', icon: 'plan' },
-  { title: '온실·환경관리', icon: 'greenhouse' },
+  { title: '작기 계획', icon: 'plan' },
+  { title: '온실 관리', icon: 'greenhouse' },
 ];
 
-const STEPS = ['1. 회원가입', '2. 온실 · 작기 등록', '3. 재배 일지 · 온실 현황 관리'];
+const STEPS = ['1. 회원가입', '2. 온실 및 작기 계획 등록', '3. 재배일지 및 온실 관리'];
 
 /** 로그인하지 않은 사람이 처음 보는 서비스 소개 화면 */
 export function LandingPage() {
@@ -31,7 +31,7 @@ export function LandingPage() {
           <div className="landing-hero-copy">
             <Badge tone="success">데이터 기반 디지털 스마트농업</Badge>
             <h1>
-              농민 누구나 쉽고 간편하게 쓰는
+              농민이 언제 어디서나 쓰는
               <br />
               온실 재배관리
             </h1>
@@ -76,7 +76,7 @@ export function LandingPage() {
       <footer className="landing-footer">
         <div className="landing-footer-inner">
           <span className="landing-footer-brand">모두의온실</span>
-          <span>농민 누구나 쉽고 간편하게 쓰는 온실 재배관리</span>
+          <span>농민이 언제 어디서나 쓰는 온실 재배관리</span>
         </div>
       </footer>
     </>

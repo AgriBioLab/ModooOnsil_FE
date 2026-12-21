@@ -120,7 +120,7 @@ export function SignupPage() {
       </main>
       <footer className="signup-footer">
         <strong>모두의온실</strong>
-        <span>농민 누구나 쉽고 간편하게 쓰는 온실 재배관리</span>
+        <span>농민이 언제 어디서나 쓰는 온실 재배관리</span>
       </footer>
     </>
   );
