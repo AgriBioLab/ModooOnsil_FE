@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SiteFooter } from '../components/SiteFooter';
 import { Outlet, useLocation } from 'react-router';
 import { useBodyClass } from '../utils/useBodyClass';
 import { Sidebar } from './Sidebar';
@@ -32,10 +33,7 @@ export function AppLayout() {
         <div className="workarea">
           <Topbar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen(!menuOpen)} />
           <Outlet />
-          <footer className="site-footer">
-            <strong>모두의온실</strong>
-            <span>농민이 언제 어디서나 쓰는 온실 재배관리</span>
-          </footer>
+          <SiteFooter variant="app" />
         </div>
       </div>
       <Sidebar open={menuOpen} onClose={closeMenu} />

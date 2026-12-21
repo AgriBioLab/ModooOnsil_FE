@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { SiteFooter } from '../../../shared/components/SiteFooter';
 import heroPhoto from '../../../assets/images/gh-a.jpg';
 import { BrandLockup } from '../../../shared/components/BrandLockup';
 import { Icon, type IconName } from '../../../shared/components/Icon';
@@ -73,12 +74,7 @@ export function LandingPage() {
           </ol>
         </section>
       </main>
-      <footer className="landing-footer">
-        <div className="landing-footer-inner">
-          <span className="landing-footer-brand">모두의온실</span>
-          <span>농민이 언제 어디서나 쓰는 온실 재배관리</span>
-        </div>
-      </footer>
+      <SiteFooter variant="landing" />
     </>
   );
 }
