@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { tokenStorage } from './token';
 
 /** API 요청이 실패했을 때 던지는 오류. status로 409 같은 경우를 구분할 수 있다. */
@@ -39,20 +40,26 @@ export function toQueryString(query?: Query) {
   return text ? `?${text}` : '';
 }
 
-/** fetch에 로그인 토큰을 붙인다. 401이면 저장된 토큰을 지운다. */
-export async function apiFetch(url: string, init: RequestInit = {}) {
-  const headers = new Headers(init.headers);
-  const token = tokenStorage.get();
-  if (token) headers.set('Authorization', token);
-  const response = await fetch(url, { ...init, headers });
-  if (response.status === 401) tokenStorage.clear();
-  return response;
+/** 공통 설정을 담은 axios 인스턴스를 만든다. */
+function createHttp() {
+  const instance = axios.create({
+    timeout: 10000,
+    headers: { Accept: 'application/json' },
+  });
+  instance.interceptors.request.use(config => {
+    const token = tokenStorage.get();
+    if (token) config.headers.Authorization = token;
+    return config;
+  });
+  return instance;
 }
 
-async function readErrorMessage(response: Response) {
-  const body = await response.json().catch(() => null);
-  if (body && typeof body.detail === 'string' && body.detail) return body.detail;
-  if (body && typeof body.message === 'string' && body.message) return body.message;
+export const http = createHttp();
+
+function readAxiosErrorMessage(body: unknown) {
+  if (typeof body !== 'object' || body === null) return '';
+  if ('detail' in body && typeof body.detail === 'string' && body.detail) return body.detail;
+  if ('message' in body && typeof body.message === 'string' && body.message) return body.message;
   return '';
 }
 
@@ -60,33 +67,37 @@ async function readErrorMessage(response: Response) {
  * BE API를 호출하고 JSON 응답을 돌려준다.
  * - 401: 로그인 화면으로 보낸다.
  * - 그 밖의 실패: ApiError를 던진다.
- * - 204(본문 없음): undefined를 돌려준다.
  */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, query, errorMessages = {}, fallbackMessage = '요청을 처리하지 못했습니다.', signal } = options;
-  const headers: HeadersInit = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const response = await apiFetch(path + toQueryString(query), {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
-  });
+  return http
+    .request<T>({
+      method,
+      url: path + toQueryString(query),
+      data: body,
+      signal,
+    })
+    .then(response => {
+      return (response.data === '' ? undefined : response.data) as T;
+    })
+    .catch(error => {
+      if (axios.isCancel(error)) throw error;
 
-  if (response.status === 401) {
-    onUnauthorized();
-    throw new ApiError(401, '로그인이 필요합니다.');
-  }
-  if (!response.ok) {
-    const message = (await readErrorMessage(response)) || errorMessages[response.status] || fallbackMessage;
-    throw new ApiError(response.status, message);
-  }
-  if (response.status === 204 || response.headers.get('Content-Length') === '0') {
-    return undefined as T;
-  }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+      if (axios.isAxiosError(error) && error.response) {
+        const { status, data } = error.response;
+
+        if (status === 401) {
+          tokenStorage.clear();
+          onUnauthorized();
+          throw new ApiError(401, '로그인이 필요합니다.');
+        }
+
+        throw new ApiError(status, readAxiosErrorMessage(data) || errorMessages[status] || fallbackMessage);
+      }
+
+      throw new ApiError(0, fallbackMessage); // 시간 초과, 네트워크 끊김
+    });
 }
 
 /** 목록 페이지 응답 (BE PageResponse) */
