@@ -1,5 +1,5 @@
 import { request } from '../../../shared/api/client';
-import type { TaskTemplate, TaskTemplateInput } from './types';
+import type { TaskTemplateResponse, TaskTemplateInput } from './types';
 
 const BASE = '/api/task-templates';
 const FALLBACK = '작업 템플릿 요청을 처리할 수 없습니다.';
@@ -8,7 +8,7 @@ const DUPLICATE = '이미 사용 중인 템플릿 이름입니다.';
 
 /** 내 템플릿 목록 (최근 수정순). keyword는 템플릿 이름·작업명·작업 유형·작업 내용에서 찾는다. */
 export function fetchTaskTemplates(keyword?: string, signal?: AbortSignal) {
-  return request<TaskTemplate[]>(BASE, { query: { keyword }, fallbackMessage: FALLBACK, signal });
+  return request<TaskTemplateResponse[]>(BASE, { query: { keyword }, fallbackMessage: FALLBACK, signal });
 }
 
 /**
@@ -25,7 +25,7 @@ export function checkTemplateNameAvailable(templateName: string, excludeId?: num
 }
 
 export function fetchTaskTemplate(templateId: string | number) {
-  return request<TaskTemplate>(`${BASE}/${encodeURIComponent(templateId)}`, {
+  return request<TaskTemplateResponse>(`${BASE}/${encodeURIComponent(templateId)}`, {
     errorMessages: { 404: NOT_FOUND },
     fallbackMessage: FALLBACK,
   });
@@ -43,7 +43,7 @@ export function createTaskTemplate(input: TaskTemplateInput) {
 
 /** 수정된 템플릿을 돌려준다. */
 export function updateTaskTemplate(templateId: string | number, input: TaskTemplateInput) {
-  return request<TaskTemplate>(`${BASE}/${encodeURIComponent(templateId)}`, {
+  return request<TaskTemplateResponse>(`${BASE}/${encodeURIComponent(templateId)}`, {
     method: 'PUT',
     body: input,
     errorMessages: { 404: NOT_FOUND, 409: DUPLICATE },

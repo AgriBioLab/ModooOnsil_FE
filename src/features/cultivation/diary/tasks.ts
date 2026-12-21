@@ -1,13 +1,5 @@
-import type {
-  DiaryDetail,
-  DiaryTaskInput,
-  DiaryTaskResponse,
-  Task,
-  TaskTemplate,
-  TaskTemplateInput,
-  TaskTemplateResponse,
-  TemplateDraft,
-} from './types';
+import type { DiaryDetail, DiaryTaskInput, DiaryTaskResponse, Task, TaskTemplate, TemplateDraft } from './types';
+import type { TaskTemplateInput, TaskTemplateResponse } from '../template/types';
 
 const DEFAULT_TIME = '09:00';
 

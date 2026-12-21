@@ -5,7 +5,7 @@ export const TEMPLATE_NAME_LIMIT = 100;
 export const TEMPLATE_TASK_NAME_LIMIT = 100;
 
 /** 작업 템플릿 (GET /api/task-templates, /api/task-templates/{templateId}) */
-export interface TaskTemplate {
+export interface TaskTemplateResponse {
   templateId: number;
   memberId: number;
   templateName: string;

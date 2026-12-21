@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useConfirm } from '../../../../shared/components/confirm';
 import { useToast } from '../../../../shared/components/toast';
+import { ApiError } from '../../../../shared/api/client';
 import { useRequestOrder } from '../../../../shared/utils/useRequestOrder';
-import { createTemplate, deleteTemplate, fetchTemplate, fetchTemplates, isTemplateNameAvailable, updateTemplate } from '../api';
+import {
+  checkTemplateNameAvailable,
+  createTaskTemplate,
+  deleteTaskTemplate,
+  fetchTaskTemplate,
+  fetchTaskTemplates,
+  updateTaskTemplate,
+} from '../../template/api';
 import { toTemplate, toTemplateInput } from '../tasks';
 import { TASK_CONTENT_LIMIT, TASK_TYPES, type TaskTemplate, type TemplateDraft } from '../types';
 
@@ -38,13 +46,17 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
   const notify = useToast();
   const listOrder = useRequestOrder();
   const nameOrder = useRequestOrder();
+  /** 화면을 바꿀 때마다 올린다. 늦게 온 상세 응답이 그 사이 바뀐 화면을 덮지 않게 한다. */
+  const viewOrder = useRequestOrder();
   const firstDraft = request.view === 'form' ? { ...EMPTY, ...request.initial } : EMPTY;
-  const [view, setView] = useState<View>(request.view === 'form' ? { view: 'form', fromTask: true } : { view: 'list' });
+  const [view, setViewState] = useState<View>(request.view === 'form' ? { view: 'form', fromTask: true } : { view: 'list' });
   const [list, setList] = useState<LoadedList>();
   const [listError, setListError] = useState('');
   const [keyword, setKeyword] = useState('');
   const [draft, setDraft] = useState(firstDraft);
   const [formError, setFormError] = useState('');
+  /** 이름 중복 안내. 이름을 고칠 때만 지운다. */
+  const [nameError, setNameError] = useState('');
   const [busy, setBusy] = useState(false);
   const original = useRef(firstDraft);
 
@@ -54,9 +66,14 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 시트를 열 때 한 번만 불러온다.
   }, []);
 
+  function setView(next: View) {
+    viewOrder.next();
+    setViewState(next);
+  }
+
   function loadList(search: string) {
     const ticket = listOrder.next();
-    return fetchTemplates(search)
+    return fetchTaskTemplates(search)
       .then(items => {
         if (!listOrder.isLatest(ticket)) return;
         setList({ search, items: items.map(toTemplate) });
@@ -74,9 +91,12 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
   }
 
   async function openDetails(id: number) {
+    const ticket = viewOrder.next();
     try {
-      setView({ view: 'details', item: toTemplate(await fetchTemplate(id)) });
+      const item = toTemplate(await fetchTaskTemplate(id));
+      if (viewOrder.isLatest(ticket)) setViewState({ view: 'details', item });
     } catch (failure) {
+      if (!viewOrder.isLatest(ticket)) return;
       notify((failure as Error).message);
       loadList(list?.search ?? '');
     }
@@ -88,6 +108,7 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
     nameOrder.next();
     setDraft(values);
     setFormError('');
+    setNameError('');
     setView({ view: 'form', editing, fromTask: false });
   }
 
@@ -95,6 +116,8 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
   const confirmDiscard = () => confirm({ title: '작성 내용 버리기', message: '작성 내용을 버릴까요?', action: '버리기' });
 
   async function close() {
+    // 저장·삭제 중에 닫으면 늦게 끝난 저장이 새로 연 시트까지 닫을 수 있다.
+    if (busy) return;
     if (!hasEdits() || (await confirmDiscard())) onClose();
   }
 
@@ -111,8 +134,8 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
     const label = draft.label.trim();
     if (view.view !== 'form' || !label) return;
     const ticket = nameOrder.next();
-    const available = await isTemplateNameAvailable(label, view.editing?.id).catch(() => true);
-    if (!available && nameOrder.isLatest(ticket)) setFormError(NAME_TAKEN);
+    const available = await checkTemplateNameAvailable(label, view.editing?.id).catch(() => true);
+    if (!available && nameOrder.isLatest(ticket)) setNameError(NAME_TAKEN);
   }
 
   async function saveForm(event: FormEvent) {
@@ -124,8 +147,8 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
     nameOrder.next();
     setBusy(true);
     try {
-      if (view.editing) await updateTemplate(view.editing.id, toTemplateInput(item));
-      else await createTemplate(toTemplateInput(item));
+      if (view.editing) await updateTaskTemplate(view.editing.id, toTemplateInput(item));
+      else await createTaskTemplate(toTemplateInput(item));
       notify(view.editing ? '템플릿을 수정했습니다.' : '템플릿을 저장했습니다.');
       if (view.fromTask) onClose();
       else await backToList();
@@ -146,11 +169,13 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
     if (!ok) return;
     setBusy(true);
     try {
-      await deleteTemplate(item.id);
+      await deleteTaskTemplate(item.id);
       notify('템플릿을 삭제했습니다.');
       await backToList();
     } catch (failure) {
       notify((failure as Error).message);
+      // 이미 지워진 템플릿이면 상세에 남지 말고 목록을 다시 불러온다.
+      if (failure instanceof ApiError && failure.status === 404) await backToList();
     } finally {
       setBusy(false);
     }
@@ -232,14 +257,7 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
           </>
         )}
         {view.view === 'form' && (
-          <form
-            className="diary-template-form"
-            onSubmit={saveForm}
-            onInput={() => {
-              nameOrder.next();
-              setFormError('');
-            }}
-          >
+          <form className="diary-template-form" onSubmit={saveForm} onInput={() => setFormError('')}>
             <label>
               템플릿 이름 *
               <input
@@ -247,7 +265,11 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
                 maxLength={100}
                 required
                 value={draft.label}
-                onChange={event => setDraft({ ...draft, label: event.target.value })}
+                onChange={event => {
+                  nameOrder.next();
+                  setNameError('');
+                  setDraft({ ...draft, label: event.target.value });
+                }}
                 onBlur={checkName}
               />
             </label>
@@ -287,7 +309,7 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
             </span>
             <p className="diary-template-hint">불러온 작업의 시간과 상태는 직접 입력합니다.</p>
             <p className="diary-template-error" role="alert">
-              {formError}
+              {formError || nameError}
             </p>
             <div className="diary-template-tools">
               <button className="btn" type="button" disabled={busy} onClick={cancelForm}>

@@ -109,7 +109,9 @@ export function DiaryFormPage() {
   }
 
   function applyTemplate(template: TaskTemplate) {
-    addTask(newTask({ name: template.name, type: template.type, content: template.content, time: '', status: '' }), 'time');
+    // 유형이 없는 템플릿은 작업 카드 기본값(관수)을 그대로 둔다. 빈 값이면 선택지에 없어 화면과 값이 어긋난다.
+    const type = template.type ? { type: template.type } : {};
+    addTask(newTask({ name: template.name, ...type, content: template.content, time: '', status: '' }), 'time');
     setTemplateSheet(null);
     notify('템플릿을 불러왔습니다.');
   }
