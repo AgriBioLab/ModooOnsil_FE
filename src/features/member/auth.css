@@ -191,8 +191,9 @@
 :where(body[data-screen~="auth"]) .signed-out {
   background: var(--soft);
   padding: var(--krds-padding-8);
-  justify-content: safe center;
-  min-height: auto;
+  align-items: safe center;
+  justify-content: center;
+  min-height: 100dvh;
   overflow: visible;
   line-height: 1.5;
 }
@@ -209,14 +210,14 @@
 }
 
 :where(body[data-screen~="auth"]) .signed-out-card .login-brand {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   color: var(--ink);
   font-size: 15px;
   font-weight: 700;
 }
 
 :where(body[data-screen~="auth"]) .signed-out-card h1 {
-  margin: 0 0 var(--krds-padding-8);
+  margin: 0 0 8px;
   font-size: 32px;
   line-height: 1.3;
   letter-spacing: -0.02em;

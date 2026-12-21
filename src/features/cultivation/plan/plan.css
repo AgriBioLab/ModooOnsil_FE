@@ -193,3 +193,13 @@
   padding: 14px 20px 18px;
   border-top: 0;
 }
+
+:where(body[data-screen~="plan"]) .plan-detail-facts {
+  border-top: 0;
+}
+
+:where(body[data-screen~="plan"]) .plan-start-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

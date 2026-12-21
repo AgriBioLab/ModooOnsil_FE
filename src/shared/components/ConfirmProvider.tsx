@@ -52,11 +52,6 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           <>
             <div className="action-confirm-header">
               <h2 id="action-confirm-title">{pending.title}</h2>
-              {pending.action !== '삭제' && (
-                <button type="button" className="btn" onClick={() => close(false)}>
-                  닫기
-                </button>
-              )}
             </div>
             <p id="action-confirm-message">{pending.message}</p>
             {pending.hint && (

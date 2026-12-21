@@ -96,6 +96,7 @@ export function PlanDetailPage() {
           <div className="panel-body">
             {plan && (
               <Facts
+                className="profile-facts plan-detail-facts"
                 items={[
                   ['작기계획명', plan.planName],
                   ['온실', plan.greenhouseName],
@@ -106,6 +107,13 @@ export function PlanDetailPage() {
                   ['종료 사유', plan.endReason],
                 ]}
               />
+            )}
+            {pending && (
+              <div className="plan-start-action">
+                <button type="button" className="btn main" disabled={busy} onClick={handleStart}>
+                  작기 시작
+                </button>
+              </div>
             )}
             {plan?.planStatus === '진행' && (
               <form className="plan-end-form" noValidate onSubmit={handleEnd}>
@@ -140,9 +148,6 @@ export function PlanDetailPage() {
               <Link className="btn main" to={`/cultivation-plans/${planId}/edit`}>
                 수정
               </Link>
-              <button type="button" className="btn main" disabled={busy} onClick={handleStart}>
-                시작
-              </button>
             </>
           )}
         </div>
