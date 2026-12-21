@@ -1,10 +1,24 @@
-import type { DiaryDetail, DiaryTaskInput, DiaryTaskResponse, Task, TaskTemplate, TemplateDraft } from './types';
+import type {
+  DiaryDetail,
+  DiaryTaskInput,
+  DiaryTaskResponse,
+  Task,
+  TaskImageResponse,
+  TaskPhoto,
+  TaskTemplate,
+  TemplateDraft,
+} from './types';
 import type { TaskTemplateInput, TaskTemplateResponse } from '../template/types';
 
 const DEFAULT_TIME = '09:00';
 
-/** BE 작업 → 화면 작업 */
-export function toTask(task: DiaryTaskResponse): Task {
+/** BE 사진 → 화면 사진 */
+export function toPhoto(image: TaskImageResponse): TaskPhoto {
+  return { imageId: image.taskImageId, url: image.imageUrl };
+}
+
+/** BE 작업 → 화면 작업. images에는 일지 사진 전체를 넘기면 이 작업의 사진만 골라 담는다. */
+export function toTask(task: DiaryTaskResponse, images: TaskImageResponse[] = []): Task {
   return {
     key: String(task.taskId),
     name: task.taskName,
@@ -12,7 +26,7 @@ export function toTask(task: DiaryTaskResponse): Task {
     time: String(task.taskTime || '').slice(11, 16),
     status: task.taskStatus,
     content: task.taskContent || '',
-    photos: [],
+    photos: images.filter(image => image.taskId === task.taskId).map(toPhoto),
   };
 }
 
@@ -89,3 +103,8 @@ export function reasonText(reason: DiaryDetail['stageChangeReason']) {
 
 /** 전체 사진 수 */
 export const photoCount = (tasks: Task[]) => tasks.reduce((sum, task) => sum + task.photos.length, 0);
+
+/** 새로 고른 사진의 미리보기 주소를 브라우저 메모리에서 지운다. 서버 사진은 건드리지 않는다. */
+export function revokePreviews(photos: TaskPhoto[]) {
+  photos.forEach(photo => photo.file && URL.revokeObjectURL(photo.url));
+}

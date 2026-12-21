@@ -60,7 +60,30 @@ export interface DiaryTaskInput {
   taskContent: string;
 }
 
-/** 화면에서 다루는 작업. 사진은 아직 서버에 저장하지 않고 미리보기 주소만 가진다. */
+/** BE 작업 사진 한 장 (GET /api/cultivation-diaries/{id}/images) */
+export interface TaskImageResponse {
+  taskImageId: number;
+  taskId: number;
+  /** img src에 그대로 쓰는 주소. 예: /files/diary/1/uuid.jpg */
+  imageUrl: string;
+  imageName: string | null;
+  imageType: string | null;
+  imageSize: number | null;
+  createdAt: string | null;
+}
+
+/**
+ * 화면에서 다루는 작업 사진.
+ * - 서버에 저장된 사진: imageId가 있고 url은 서버 주소다.
+ * - 새로 고른 사진: file이 있고 url은 브라우저 미리보기 주소(blob:)다. 일지를 저장할 때 서버로 올린다.
+ */
+export interface TaskPhoto {
+  imageId?: number;
+  url: string;
+  file?: File;
+}
+
+/** 화면에서 다루는 작업 */
 export interface Task {
   /** 서버 작업은 숫자 문자열, 새로 추가한 작업은 'NEW-...' */
   key: string;
@@ -70,7 +93,7 @@ export interface Task {
   time: string;
   status: TaskStatus | '';
   content: string;
-  photos: string[];
+  photos: TaskPhoto[];
 }
 
 /** 일지를 쓸 수 있는 작기 (GET /api/cultivation-diaries/plans) */

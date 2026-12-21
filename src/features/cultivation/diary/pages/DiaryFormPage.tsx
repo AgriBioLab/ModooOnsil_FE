@@ -5,12 +5,12 @@ import { useToast } from '../../../../shared/components/toast';
 import { Page } from '../../../../shared/layouts/Page';
 import { todayIso } from '../../../../shared/utils/date';
 import { useRequestOrder } from '../../../../shared/utils/useRequestOrder';
-import { createDiary, fetchDiaryPlans, fetchStageOptions, updateDiaryTasks } from '../api';
+import { createDiary, deleteTaskImage, fetchDiaryPlans, fetchStageOptions, updateDiaryTasks, uploadTaskImages } from '../api';
 import { DiarySummary } from '../components/DiarySummary';
 import { TaskCard } from '../components/TaskCard';
 import { TemplateSheet, type TemplateSheetRequest } from '../components/TemplateSheet';
 import { VoiceSheet } from '../components/VoiceSheet';
-import { newTask, nextTaskTime, photoCount, reasonText, sortByTime, toTaskInput } from '../tasks';
+import { isNewTask, newTask, nextTaskTime, photoCount, reasonText, revokePreviews, sortByTime, toTaskInput } from '../tasks';
 import { DIARY_PHOTO_LIMIT, TASK_CONTENT_LIMIT, type DiaryPlan, type StageOptions, type Task, type TaskTemplate } from '../types';
 import { useDiary } from '../useDiary';
 
@@ -94,7 +94,7 @@ export function DiaryFormPage() {
     setTasks(current => current.map(task => (task.key === key ? { ...task, ...changes } : task)));
 
   function removeTask(task: Task) {
-    task.photos.forEach(url => URL.revokeObjectURL(url));
+    revokePreviews(task.photos);
     setTasks(current => current.filter(item => item.key !== task.key));
   }
 
@@ -129,10 +129,12 @@ export function DiaryFormPage() {
     }
     const inputs = tasks.map(task => toTaskInput(task, workDate));
     setSaving(true);
+    let savedId: string;
+    let taskIds: number[];
     try {
-      let savedId = diaryId;
       if (isEdit && diaryId) {
-        await updateDiaryTasks(diaryId, inputs);
+        savedId = diaryId;
+        ({ taskIds } = await updateDiaryTasks(diaryId, inputs));
       } else {
         const result = await createDiary({
           planId: Number(planId),
@@ -142,13 +144,56 @@ export function DiaryFormPage() {
           tasks: inputs,
         });
         savedId = String(result.diaryId);
+        taskIds = result.taskIds;
       }
-      navigate(`/cultivation-diaries/${savedId}`);
-      notify(isEdit ? '재배일지작업을 수정했습니다.' : '재배일지작업을 등록했습니다.');
     } catch (failure) {
       setFormError((failure as Error).message);
       setSaving(false);
+      return;
     }
+
+    // 일지는 저장됐다. 사진이 실패해도 일지는 그대로 두고 상세 화면에서 안내한다.
+    const photosSaved = await savePhotos(savedId, taskIds);
+    tasks.forEach(task => revokePreviews(task.photos));
+    navigate(`/cultivation-diaries/${savedId}`);
+    if (!photosSaved) notify('재배일지작업은 저장했지만 사진 일부를 저장하지 못했습니다.');
+    else notify(isEdit ? '재배일지작업을 수정했습니다.' : '재배일지작업을 등록했습니다.');
+  }
+
+  /**
+   * 일지를 저장한 뒤 사진을 반영한다. 모두 성공하면 true.
+   * 1) 지운 서버 사진을 먼저 지워 10장 한도에 자리를 만든다.
+   * 2) 작업마다 새로 고른 사진을 올린다. taskIds는 보낸 작업 순서와 같아서 tasks[i]의 ID는 taskIds[i]다.
+   */
+  async function savePhotos(savedId: string, taskIds: number[]) {
+    const removedImageIds = removedServerPhotos();
+    const uploads = tasks
+      .map((task, index) => ({ taskId: taskIds[index], files: task.photos.flatMap(photo => (photo.file ? [photo.file] : [])) }))
+      .filter(upload => upload.taskId !== undefined && upload.files.length > 0);
+
+    let allSaved = true;
+    for (const imageId of removedImageIds) {
+      await deleteTaskImage(savedId, imageId).catch(() => (allSaved = false));
+    }
+    for (const upload of uploads) {
+      await uploadTaskImages(savedId, upload.taskId, upload.files).catch(() => (allSaved = false));
+    }
+    return allSaved;
+  }
+
+  /**
+   * 수정 화면에서 지운 서버 사진의 ID.
+   * 작업째 지운 경우는 작업 수정(PUT) 때 BE가 사진도 함께 지우므로 남아 있는 작업의 사진만 고른다.
+   */
+  function removedServerPhotos() {
+    if (!diary) return [];
+    return tasks
+      .filter(task => !isNewTask(task))
+      .flatMap(task => {
+        const kept = new Set(task.photos.map(photo => photo.imageId));
+        const original = diary.tasks.find(item => item.key === task.key)?.photos ?? [];
+        return original.flatMap(photo => (photo.imageId !== undefined && !kept.has(photo.imageId) ? [photo.imageId] : []));
+      });
   }
 
   const error =

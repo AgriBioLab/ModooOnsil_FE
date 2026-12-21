@@ -1,5 +1,14 @@
 import { request, type PageResponse } from '../../../shared/api/client';
-import type { DiaryDetail, DiaryFilters, DiaryPlan, DiarySummary, DiaryTaskInput, DiaryTaskResponse, StageOptions } from './types';
+import type {
+  DiaryDetail,
+  DiaryFilters,
+  DiaryPlan,
+  DiarySummary,
+  DiaryTaskInput,
+  DiaryTaskResponse,
+  StageOptions,
+  TaskImageResponse,
+} from './types';
 
 const BASE = '/api/cultivation-diaries';
 const FALLBACK = '재배일지 요청을 처리할 수 없습니다.';
@@ -29,13 +38,51 @@ export interface CreateDiaryInput {
   tasks: DiaryTaskInput[];
 }
 
+/** 응답의 taskIds는 보낸 작업 순서와 같다. 새 작업에 사진을 올릴 때 이 ID를 쓴다. */
 export function createDiary(input: CreateDiaryInput) {
-  return request<{ diaryId: number }>(BASE, { method: 'POST', body: input, fallbackMessage: FALLBACK });
+  return request<{ diaryId: number; taskIds: number[] }>(BASE, { method: 'POST', body: input, fallbackMessage: FALLBACK });
 }
 
-/** 수정은 작업 목록만 바꿀 수 있다. */
+/** 수정은 작업 목록만 바꿀 수 있다. 목록에서 뺀 작업은 그 사진과 함께 지워진다. 응답의 taskIds는 보낸 작업 순서와 같다. */
 export function updateDiaryTasks(id: string | number, tasks: DiaryTaskInput[]) {
-  return request<void>(`${BASE}/${encodeURIComponent(id)}/tasks`, { method: 'PUT', body: { tasks }, fallbackMessage: FALLBACK });
+  return request<{ taskIds: number[] }>(`${BASE}/${encodeURIComponent(id)}/tasks`, {
+    method: 'PUT',
+    body: { tasks },
+    fallbackMessage: FALLBACK,
+  });
+}
+
+const PHOTO_FALLBACK = '작업 사진 요청을 처리할 수 없습니다.';
+/** 사진은 크기가 커서 기본 10초보다 오래 기다린다. */
+const PHOTO_UPLOAD_TIMEOUT = 60000;
+
+/** 일지의 사진 전체 (작업 시간 순, 같은 작업 안에서는 올린 순) */
+export function fetchDiaryImages(diaryId: string | number) {
+  return request<TaskImageResponse[]>(`${BASE}/${encodeURIComponent(diaryId)}/images`, { fallbackMessage: PHOTO_FALLBACK });
+}
+
+/** 작업에 사진을 올린다. 응답은 그 작업의 사진 전체다. */
+export function uploadTaskImages(diaryId: string | number, taskId: number, files: File[]) {
+  // FormData를 보내면 axios가 Content-Type(multipart/form-data)을 알아서 붙인다.
+  const form = new FormData();
+  files.forEach(file => form.append('files', file));
+  return request<TaskImageResponse[]>(`${BASE}/${encodeURIComponent(diaryId)}/tasks/${taskId}/images`, {
+    method: 'POST',
+    body: form,
+    timeout: PHOTO_UPLOAD_TIMEOUT,
+    errorMessages: {
+      409: '사진은 일지당 최대 10장까지 올릴 수 있습니다.',
+      413: '사진은 한 장에 10MB, 한 번에 50MB까지 올릴 수 있습니다.',
+    },
+    fallbackMessage: PHOTO_FALLBACK,
+  });
+}
+
+export function deleteTaskImage(diaryId: string | number, imageId: number) {
+  return request<void>(`${BASE}/${encodeURIComponent(diaryId)}/images/${imageId}`, {
+    method: 'DELETE',
+    fallbackMessage: PHOTO_FALLBACK,
+  });
 }
 
 /** 일지를 등록할 수 있는 작기 (진행 중이고 실제 시작일이 있는 작기) */

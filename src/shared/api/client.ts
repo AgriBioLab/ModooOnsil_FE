@@ -28,6 +28,8 @@ export interface RequestOptions {
   /** 그 밖의 실패에 쓸 기본 문구 */
   fallbackMessage?: string;
   signal?: AbortSignal;
+  /** 응답을 기다릴 시간(ms). 기본 10초. 사진 업로드처럼 오래 걸리는 요청만 늘린다. */
+  timeout?: number;
 }
 
 /** 빈 값은 빼고 쿼리 문자열을 만든다. */
@@ -69,7 +71,7 @@ function readAxiosErrorMessage(body: unknown) {
  * - 그 밖의 실패: ApiError를 던진다.
  */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, query, errorMessages = {}, fallbackMessage = '요청을 처리하지 못했습니다.', signal } = options;
+  const { method = 'GET', body, query, errorMessages = {}, fallbackMessage = '요청을 처리하지 못했습니다.', signal, timeout } = options;
 
   return http
     .request<T>({
@@ -77,6 +79,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       url: path + toQueryString(query),
       data: body,
       signal,
+      timeout,
     })
     .then(response => {
       return (response.data === '' ? undefined : response.data) as T;

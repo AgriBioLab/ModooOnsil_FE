@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchDiary } from './api';
+import { fetchDiary, fetchDiaryImages } from './api';
 import { toTask } from './tasks';
 import type { DiaryDetail, Task } from './types';
 
@@ -15,8 +15,11 @@ export function useDiary(diaryId: string | undefined) {
 
   useEffect(() => {
     if (!diaryId) return;
-    fetchDiary(diaryId)
-      .then(({ diary: detail, tasks }) => setDiary({ ...detail, workDate: detail.workedAt.slice(0, 10), tasks: tasks.map(toTask) }))
+    // 일지와 사진을 동시에 불러와 사진을 각 작업에 붙인다.
+    Promise.all([fetchDiary(diaryId), fetchDiaryImages(diaryId)])
+      .then(([{ diary: detail, tasks }, images]) =>
+        setDiary({ ...detail, workDate: detail.workedAt.slice(0, 10), tasks: tasks.map(task => toTask(task, images)) }),
+      )
       .catch((failure: Error) => setError(failure.message));
   }, [diaryId]);
 

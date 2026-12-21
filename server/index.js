@@ -14,13 +14,13 @@ const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'd
 const app = express();
 app.disable('x-powered-by');
 
-// 1) /api → BE. app.use('/api', ...)로 마운트하면 /api가 잘린 채 넘어가므로 pathFilter를 쓴다.
+// 1) /api(API)와 /files(사진 파일) → BE. app.use('/api', ...)로 마운트하면 /api가 잘린 채 넘어가므로 pathFilter를 쓴다.
 app.use(
   createProxyMiddleware({
     target: BACKEND_URL,
     changeOrigin: true,
     xfwd: true,
-    pathFilter: '/api',
+    pathFilter: ['/api', '/files'],
   }),
 );
 

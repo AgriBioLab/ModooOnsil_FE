@@ -1,18 +1,19 @@
 import { useRef, useState } from 'react';
-import { DIARY_PHOTO_LIMIT } from '../types';
+import { DIARY_PHOTO_LIMIT, type TaskPhoto } from '../types';
 import { PhotoGallery } from './PhotoGallery';
 
 interface Props {
-  photos: string[];
+  photos: TaskPhoto[];
   /** 일지 전체 사진 수 (한도 검사용) */
   totalPhotos: number;
   taskName: string;
-  onChange: (photos: string[]) => void;
+  onChange: (photos: TaskPhoto[]) => void;
 }
 
 /**
  * 작업 사진 촬영·불러오기·삭제.
- * 사진 업로드 API가 아직 없어서 고른 사진은 브라우저 미리보기 주소(blob:)로만 들고 있다.
+ * 고른 사진은 바로 올리지 않고 파일과 미리보기 주소(blob:)로 들고 있다가, 일지를 저장할 때 서버로 올린다.
+ * 서버 사진을 지워도 저장하기 전까지는 서버에서 지우지 않는다.
  */
 export function TaskPhotoEditor({ photos, totalPhotos, taskName, onChange }: Props) {
   const camera = useRef<HTMLInputElement>(null);
@@ -23,19 +24,22 @@ export function TaskPhotoEditor({ photos, totalPhotos, taskName, onChange }: Pro
   function addFiles(fileList: FileList | null) {
     const files = [...(fileList ?? [])].filter(file => file.type.startsWith('image/'));
     setWarning('');
-    if (totalPhotos + files.length > DIARY_PHOTO_LIMIT) {
+    // 남은 장수보다 많이 고르면 남은 장수만큼만 추가한다(MOD-38).
+    const remaining = Math.max(0, DIARY_PHOTO_LIMIT - totalPhotos);
+    const accepted = files.slice(0, remaining);
+    if (accepted.length < files.length) {
       setWarning(`사진은 일지당 최대 ${DIARY_PHOTO_LIMIT}장까지 추가할 수 있습니다.`);
-      return;
     }
-    if (!files.length) return;
+    if (!accepted.length) return;
     setIndex(photos.length);
-    onChange([...photos, ...files.map(file => URL.createObjectURL(file))]);
+    onChange([...photos, ...accepted.map(file => ({ url: URL.createObjectURL(file), file }))]);
   }
 
   function removeCurrent() {
     setWarning('');
     const current = Math.min(index, photos.length - 1);
-    URL.revokeObjectURL(photos[current]);
+    const removed = photos[current];
+    if (removed.file) URL.revokeObjectURL(removed.url);
     onChange(photos.filter((_, position) => position !== current));
     setIndex(Math.max(0, Math.min(current, photos.length - 2)));
   }
@@ -47,7 +51,7 @@ export function TaskPhotoEditor({ photos, totalPhotos, taskName, onChange }: Pro
         <span className="diary-photo-count">{photos.length}장</span>
       </div>
       <div className="diary-photo-preview">
-        <PhotoGallery photos={photos} index={index} onIndexChange={setIndex} taskName={taskName || '새 작업'} />
+        <PhotoGallery photos={photos.map(photo => photo.url)} index={index} onIndexChange={setIndex} taskName={taskName || '새 작업'} />
       </div>
       <p className="diary-photo-warning" role="alert">
         {warning}

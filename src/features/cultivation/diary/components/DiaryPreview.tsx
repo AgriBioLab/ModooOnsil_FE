@@ -16,7 +16,7 @@ export function DiaryPreview({ diaryId }: { diaryId: number }) {
       observer.disconnect();
       fetchDiary(diaryId)
         .then(({ tasks }) => {
-          const first = sortByTime(tasks.map(toTask))[0];
+          const first = sortByTime(tasks.map(task => toTask(task)))[0];
           if (active && first) setText([first.name, first.content.trim().replace(/\s+/g, ' ')].filter(Boolean).join(' · '));
         })
         .catch(() => {
