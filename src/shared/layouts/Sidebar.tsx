@@ -54,7 +54,6 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         id="appSidebar"
         className={`sidebar${open ? ' is-open' : ''}`}
         inert={!open}
-        aria-hidden={open ? undefined : true}
         role={open ? 'dialog' : undefined}
         aria-modal={open ? true : undefined}
         aria-label={open ? '전체메뉴' : '서비스 탐색'}
