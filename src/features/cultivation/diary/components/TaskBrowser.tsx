@@ -52,7 +52,7 @@ export function TaskBrowser({ tasks }: { tasks: Task[] }) {
           </p>
           <p className="diary-task-text">{task.content || '—'}</p>
         </div>
-        <PhotoGallery photos={task.photos} index={photoIndex} onIndexChange={setPhotoIndex} taskName={task.name} />
+        <PhotoGallery photos={task.photos.map(photo => photo.url)} index={photoIndex} onIndexChange={setPhotoIndex} taskName={task.name} />
       </article>
     </>
   );
