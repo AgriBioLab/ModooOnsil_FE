@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import { Badge } from '../../../../shared/components/Krds';
 import { useToast } from '../../../../shared/components/toast';
 import { WEEKDAYS, addMonths, monthGrid, monthOf, toIsoDate } from '../../../../shared/utils/date';
 import { fetchDiaryPage } from '../api';
 import type { DiaryFilters, DiarySummary } from '../types';
+import { DiaryCard } from './DiaryCard';
 
 /** 달력에 불러올 최대 쪽 수 (쪽당 10건 기준 100건) */
 const MAX_PAGES = 10;
@@ -112,13 +112,16 @@ export function DiaryCalendar({ filters, onTotalChange }: Props) {
           ))}
         </div>
         <div className="diary-calendar-grid">
-          {monthGrid(month, 6).map(cell => {
+          {monthGrid(month).map(cell => {
+            if (!cell.inMonth) {
+              return <div key={cell.iso} className="diary-calendar-day is-outside" aria-hidden="true" />;
+            }
+
             const list = byDate.get(cell.iso) ?? [];
             const tasks = sum(list, 'taskCount');
             const incomplete = sum(list, 'incompleteTaskCount');
             const classes = [
               'diary-calendar-day',
-              !cell.inMonth && 'is-outside',
               cell.iso === today && 'is-today',
               cell.iso === selectedDate && 'is-selected',
             ];
@@ -129,7 +132,7 @@ export function DiaryCalendar({ filters, onTotalChange }: Props) {
                 <div className="diary-day-previews">
                   {list.slice(0, 2).map(diary => (
                     <Badge key={diary.diaryId} tone={tone(diary)} className="diary-type-badge">
-                      {diary.greenhouseName}
+                      {diary.greenhouseName} · {diary.incompleteTaskCount > 0 ? '미완료' : '완료'}
                     </Badge>
                   ))}
                   {list.length > 2 && <span className="diary-day-more">+{list.length - 2}건 더보기</span>}
@@ -145,7 +148,7 @@ export function DiaryCalendar({ filters, onTotalChange }: Props) {
           })}
         </div>
         <div className="diary-calendar-foot">
-          <span>날짜를 선택하면 오른쪽에서 해당 일자의 재배일지·작업 내역을 확인할 수 있습니다.</span>
+          <span>날짜를 선택하면 해당 일자의 재배일지·작업 내역을 확인할 수 있습니다.</span>
         </div>
       </div>
 
@@ -166,28 +169,7 @@ export function DiaryCalendar({ filters, onTotalChange }: Props) {
               <p>{selectedDate}에 작성된 재배일지가 없습니다.</p>
             </div>
           ) : (
-            dayDiaries.map(diary => (
-              <article key={diary.diaryId} className="diary-work-card">
-                <div className="diary-work-top">
-                  <time>{diary.workedAt.slice(0, 10)}</time>
-                  <Badge tone={tone(diary)}>
-                    {diary.incompleteTaskCount > 0
-                      ? `미완료 ${diary.incompleteTaskCount} / 전체 ${diary.taskCount}`
-                      : `완료 ${diary.taskCount}건`}
-                  </Badge>
-                </div>
-                <h3>{diary.planName}</h3>
-                <p className="diary-work-meta">
-                  <strong>{diary.greenhouseName}</strong> · {diary.cropName} ({diary.varietyName})
-                </p>
-                <p className="diary-work-cycle">생육단계: {diary.growthStage || '-'}</p>
-                <div className="diary-work-actions" style={{ marginTop: 10 }}>
-                  <Link className="linkbtn" to={`/cultivation-diaries/${diary.diaryId}`}>
-                    상세 보기 →
-                  </Link>
-                </div>
-              </article>
-            ))
+            dayDiaries.map(diary => <DiaryCard key={diary.diaryId} diary={diary} />)
           )}
         </div>
       </aside>

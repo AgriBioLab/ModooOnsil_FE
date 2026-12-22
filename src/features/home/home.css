@@ -178,7 +178,7 @@
 }
 
 :where(body[data-screen~="home"]) .home-recent-diaries .home-feed-list {
-  background: #f4f8f5;
+  background: var(--primary-soft);
 }
 
 :where(body[data-screen~="home"]) .home-recent-diaries .home-feed-item {
@@ -186,7 +186,7 @@
 }
 
 :where(body[data-screen~="home"]) .home-feed-item[data-home-issue]:hover {
-  background: #f4f8f5;
+  background: var(--primary-soft);
 }
 
 :where(body[data-screen~="home"]) .home-feed-main {
@@ -346,8 +346,8 @@
 }
 
 :where(body[data-screen~="home"]) .landing-hero {
-  background: linear-gradient(135deg, #f3f9f5 0%, #ffffff 100%);
-  border: 1px solid #d7e6dc;
+  background: linear-gradient(135deg, var(--primary-soft) 0%, #ffffff 100%);
+  border: 1px solid var(--krds-color-light-primary-10);
   border-radius: 16px;
   padding: 32px 36px;
   display: grid;
@@ -400,7 +400,7 @@
   height: 240px;
   object-fit: cover;
   border-radius: 12px;
-  border: 1px solid #d7e6dc;
+  border: 1px solid var(--krds-color-light-primary-10);
   display: block;
 }
 
@@ -461,8 +461,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #eaf4ee;
-  color: #176b3a;
+  background: var(--primary-soft);
+  color: var(--primary-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -616,6 +616,6 @@
 }
 
 :where(body[data-screen~="home"]) .home-scroll .home-recent-diaries > .panel-head {
-  background-color: #f4f8f5;
+  background-color: var(--primary-soft);
   border-radius: 11px 11px 0 0;
 }

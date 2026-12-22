@@ -80,7 +80,7 @@
 :where(body[data-screen~="mypage"]) .profile-form .ctrl:focus-visible {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(38, 115, 55, 0.14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 :where(body[data-screen~="mypage"]) .profile-tab-panel .profile-facts {

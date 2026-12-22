@@ -202,7 +202,7 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
               템플릿 등록
             </button>
           )}
-          <button className="btn diary-template-close" type="button" autoFocus onClick={close}>
+          <button className="btn btn-touch diary-template-close" type="button" autoFocus onClick={close}>
             닫기
           </button>
         </div>
@@ -241,16 +241,16 @@ export function TemplateSheet({ request, onClose, onApply }: Props) {
               <p className="diary-template-content">{view.item.content || '—'}</p>
             </div>
             <div className="diary-template-detail-actions">
-              <button className="btn" type="button" onClick={() => setView({ view: 'list' })}>
+              <button className="btn btn-touch" type="button" onClick={() => setView({ view: 'list' })}>
                 목록
               </button>
-              <button className="btn" type="button" disabled={busy} onClick={() => openForm(view.item)}>
+              <button className="btn btn-touch" type="button" disabled={busy} onClick={() => openForm(view.item)}>
                 수정
               </button>
-              <button className="btn diary-template-delete" type="button" disabled={busy} onClick={() => remove(view.item)}>
+              <button className="btn btn-touch diary-template-delete" type="button" disabled={busy} onClick={() => remove(view.item)}>
                 삭제
               </button>
-              <button className="btn main" type="button" disabled={busy} onClick={() => onApply(view.item)}>
+              <button className="btn btn-touch main" type="button" disabled={busy} onClick={() => onApply(view.item)}>
                 선택
               </button>
             </div>

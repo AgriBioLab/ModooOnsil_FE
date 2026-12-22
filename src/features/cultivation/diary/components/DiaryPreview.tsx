@@ -8,8 +8,8 @@ export function DiaryPreview({ diaryId }: { diaryId: number }) {
   const [text, setText] = useState('');
 
   useEffect(() => {
-    const row = element.current?.closest('tr');
-    if (!row) return;
+    const card = element.current?.closest('.diary-card');
+    if (!card) return;
     let active = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
@@ -23,7 +23,7 @@ export function DiaryPreview({ diaryId }: { diaryId: number }) {
           // 미리보기는 없어도 목록은 쓸 수 있다.
         });
     });
-    observer.observe(row);
+    observer.observe(card);
     return () => {
       active = false;
       observer.disconnect();

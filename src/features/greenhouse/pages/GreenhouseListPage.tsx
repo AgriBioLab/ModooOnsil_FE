@@ -114,15 +114,13 @@ function GreenhouseCard({ house }: { house: Greenhouse }) {
   const detail = `/greenhouses/${house.greenhouseId}`;
   const name = house.greenhouseName || '이름 없음';
   return (
-    <article className="gh-card">
-      <Link className="gh-card-media" to={detail} aria-label={`${name} 상세 보기`}>
-        <GreenhouseImage src={house.greenhouseImageUrl} alt={`${name} 사진`} />
-      </Link>
+    <Link className="gh-card" to={detail} aria-label={`${name} 상세 보기`}>
+      <div className="gh-card-media">
+        <GreenhouseImage src={house.greenhouseImageUrl} alt="" />
+      </div>
       <div className="gh-card-body">
         <div className="gh-card-head">
-          <Link className="gh-card-title" to={detail}>
-            {name}
-          </Link>
+          <span className="gh-card-title">{name}</span>
         </div>
         <dl className="gh-card-specs">
           <div>
@@ -143,6 +141,6 @@ function GreenhouseCard({ house }: { house: Greenhouse }) {
           </div>
         </dl>
       </div>
-    </article>
+    </Link>
   );
 }

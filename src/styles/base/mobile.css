@@ -48,7 +48,7 @@ body {
   margin: 0 auto;
   background: var(--soft);
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 0 32px rgba(15, 23, 42, 0.08);
-  -webkit-tap-highlight-color: rgba(38, 115, 55, 0.12);
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--primary) 12%, transparent);
   overflow-x: clip;
 }
 
