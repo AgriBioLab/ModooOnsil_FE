@@ -3,6 +3,7 @@ import type {
   DiaryTaskInput,
   DiaryTaskResponse,
   Task,
+  TaskDraft,
   TaskImageResponse,
   TaskPhoto,
   TaskTemplate,
@@ -42,6 +43,17 @@ export function newTask(overrides: Partial<Task> = {}): Task {
     photos: [],
     ...overrides,
   };
+}
+
+/** AI 작업 초안 → 화면 작업. 모르는 시간·상태는 기본값 대신 비워 두어 사용자가 고르게 한다. */
+export function draftToTask(draft: TaskDraft): Task {
+  return newTask({
+    name: draft.taskName,
+    type: draft.taskType,
+    time: draft.taskTime ?? '',
+    status: draft.taskStatus ?? '',
+    content: draft.taskContent,
+  });
 }
 
 export const isNewTask = (task: Task) => task.key.startsWith('NEW-');

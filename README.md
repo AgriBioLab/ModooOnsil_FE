@@ -100,11 +100,6 @@ src/
 - `:where()`라서 우선순위(specificity)는 올라가지 않습니다. 덮어쓰기 순서는 `styles/index.css`의 import 순서를 따릅니다.
 - 모바일 카드형 목록은 `shared/components/CardTable`을 쓰면 `base/mobile.css`가 처리합니다.
 
-## 아직 서버에 저장하지 않는 기능
-
-- 재배일지 작업 사진: BE API가 없어 화면에서만 유지합니다 (새로고침하면 사라짐).
-- AI 음성 작성(MOD-40): 화면 흐름 미리보기만 있습니다.
-
 ## 브랜치 · PR 규칙
 
 - 기본 브랜치는 `dev`입니다. 작업 브랜치를 만들어 `dev`로 PR을 올립니다.
