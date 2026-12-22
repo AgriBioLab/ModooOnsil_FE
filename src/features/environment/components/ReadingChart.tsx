@@ -1,3 +1,4 @@
+import { Badge } from '../../../shared/components/Krds';
 import { dateOnly, dateTime, todayIso } from '../../../shared/utils/date';
 import type { DateRange } from '../../../shared/components/DatePicker';
 import type { EnvironmentReading, Measurement } from '../types';
@@ -38,7 +39,7 @@ export function ReadingChart({ readings, field, range }: Props) {
     <>
       <div className="env-chart-toolbar">
         <div className="env-chart-meta">
-          <span className="env-chart-badge">{field.unit === 'pH' ? field.label : `${field.label} (${field.unit})`}</span>
+          <Badge tone="information" className="env-chart-badge">{field.unit === 'pH' ? field.label : `${field.label} (${field.unit})`}</Badge>
           <span className="counter">
             {scopeLabel} · 총 {points.length}건
           </span>

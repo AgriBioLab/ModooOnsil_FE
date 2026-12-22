@@ -10,6 +10,7 @@ import { countActive, uniqueSorted } from '../../../../shared/utils/format';
 import { usePagedList } from '../../../../shared/utils/usePagedList';
 import { cropLabel } from '../../../crop-standard/types';
 import { fetchPlanPage, fetchPlans } from '../api';
+import { PlanStatusBadge } from '../components/PlanStatusBadge';
 import type { PlanFilters, PlanSummary } from '../types';
 
 const EMPTY_FILTERS: PlanFilters = { planName: '', planStatus: '', greenhouseName: '', cropName: '', varietyName: '' };
@@ -22,12 +23,18 @@ const OPTION_FILTERS: Array<{ name: Exclude<keyof PlanFilters, 'planStatus'>; la
 ];
 
 const COLUMNS: Column<PlanSummary>[] = [
-  { header: '작기계획명', cell: plan => <Link to={`/cultivation-plans/${plan.planId}`}>{plan.planName}</Link> },
+  { header: '작기계획명',
+    cell: plan => (
+      <div style={{ display: 'grid', justifyItems: 'start', gap: 4 }}>
+        <Link to={`/cultivation-plans/${plan.planId}`}>{plan.planName}</Link>
+        <PlanStatusBadge status={plan.planStatus} />
+      </div>
+    ),
+  },
   { header: '온실', cell: plan => plan.greenhouseName || '—' },
   { header: '품목 · 품종', cell: plan => cropLabel(plan) || '—' },
   { header: '계획 기간', cell: plan => period(plan.plannedStartDate, plan.plannedEndDate) },
   { header: '실제 기간', cell: plan => period(plan.actualStartDate, plan.actualEndDate) },
-  { header: '상태', cell: plan => plan.planStatus || '—' },
 ];
 
 /** 작기계획 목록 */

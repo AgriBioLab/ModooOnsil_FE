@@ -1138,11 +1138,7 @@ caption {
   --krds-badge--color-danger-element-lighter: var(--krds-light-color-element-danger-lighter);
   --krds-badge--color-danger-text: var(--krds-light-color-text-danger);
   --krds-badge--color-warning-element: var(--krds-light-color-element-warning);
-  --krds-badge--color-warning-element-lighter: var(--krds-light-color-element-warning-lighter);
-  --krds-badge--color-warning-text: var(--krds-light-color-text-warning);
   --krds-badge--color-success-element: var(--krds-light-color-element-success);
-  --krds-badge--color-success-element-lighter: var(--krds-light-color-element-success-lighter);
-  --krds-badge--color-success-text: var(--krds-light-color-text-success);
   --krds-badge--color-information-element: var(--krds-light-color-element-information);
   --krds-badge--color-information-element-lighter: var(--krds-light-color-element-information-lighter);
   --krds-badge--color-information-text: var(--krds-light-color-text-information);
@@ -1162,12 +1158,12 @@ caption {
   color: var(--krds-badge--color-danger-text);
 }
 .krds-badge.bg-light-warning {
-  background-color: var(--krds-badge--color-warning-element-lighter);
-  color: var(--krds-badge--color-warning-text);
+  background-color: var(--krds-color-light-warning-10);
+  color: var(--krds-color-light-warning-70);
 }
 .krds-badge.bg-light-success {
-  background-color: var(--krds-badge--color-success-element-lighter);
-  color: var(--krds-badge--color-success-text);
+  background-color: var(--krds-color-light-success-10);
+  color: var(--krds-color-light-success-70);
 }
 .krds-badge.bg-light-information {
   background-color: var(--krds-badge--color-information-element-lighter);

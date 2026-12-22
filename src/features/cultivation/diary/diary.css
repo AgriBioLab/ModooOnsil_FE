@@ -73,7 +73,6 @@
   gap: 20px;
 }
 
-:where(body[data-screen~="diary"]) #diaryTableWrap[hidden],
 :where(body[data-screen~="diary"]) .diary-calendar-layout[hidden] {
   display: none;
 }
@@ -187,17 +186,13 @@
   background: #f8faf9;
 }
 
-:where(body[data-screen~="diary"]) .diary-calendar-day.is-outside .diary-day-number {
-  color: #7a827c;
-}
-
-:where(body[data-screen~="diary"]) .diary-calendar-day:hover {
-  background: #f2f7f3;
+:where(body[data-screen~="diary"]) button.diary-calendar-day:hover {
+  background: var(--primary-soft);
 }
 
 :where(body[data-screen~="diary"]) .diary-calendar-day.is-selected {
   z-index: 1;
-  background: #eef7f0;
+  background: var(--primary-soft);
   box-shadow: inset 0 0 0 2px var(--primary);
 }
 
@@ -315,75 +310,6 @@
   max-height: 590px;
   padding: 14px;
   overflow-y: auto;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-card {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
-  overflow-wrap: anywhere;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-top,
-:where(body[data-screen~="diary"]) .diary-work-meta,
-:where(body[data-screen~="diary"]) .diary-work-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-top {
-  justify-content: space-between;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-top time {
-  color: var(--primary-text);
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-card h3 {
-  margin: 10px 0 8px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-meta,
-:where(body[data-screen~="diary"]) .diary-work-cycle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-meta strong {
-  color: var(--ink);
-}
-
-:where(body[data-screen~="diary"]) .diary-work-cycle {
-  margin-top: 4px;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-content {
-  margin: 12px 0;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--soft);
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-actions {
-  justify-content: flex-end;
-}
-
-:where(body[data-screen~="diary"]) .diary-work-actions .linkbtn {
-  min-height: 32px;
-  font-size: 12px;
 }
 
 :where(body[data-screen~="diary"]) .diary-day-empty {
@@ -664,55 +590,6 @@
   font-weight: 700;
 }
 
-:where(body[data-screen~="diary"]) .diary-table {
-  min-width: 880px;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(2),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(2) {
-  width: 118px;
-  white-space: nowrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(3),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(3) {
-  min-width: 150px;
-  max-width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(4),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(4) {
-  width: 92px;
-  white-space: nowrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(5),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(5) {
-  width: 104px;
-  white-space: nowrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(6),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(6) {
-  min-width: 180px;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th:nth-child(7),
-:where(body[data-screen~="diary"]) .diary-table td:nth-child(7) {
-  width: 112px;
-  white-space: nowrap;
-}
-
-:where(body[data-screen~="diary"]) .diary-table th.tnum,
-:where(body[data-screen~="diary"]) .diary-table td.tnum {
-  width: 160px;
-  text-align: right;
-  white-space: nowrap;
-}
-
 :where(body[data-screen~="diary"]) .detail-delete-confirm {
   display: flex;
   align-items: center;
@@ -728,20 +605,7 @@
 
 /* Work selection, photo preview and template dialog */
 :where(body[data-screen~="diary"]) .diary-task-browser { display: grid; gap: 12px; }
-:where(body[data-screen~="diary"]) .diary-task-picker { display: grid; gap: 4px; max-height: 180px; overflow: auto; }
-:where(body[data-screen~="diary"]) .diary-task-picker button {
-  display: grid;
-  gap: 3px;
-  padding: 8px 10px;
-  text-align: left;
-  min-height: 48px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  overflow-wrap: anywhere;
-}
-:where(body[data-screen~="diary"]) .diary-task-picker button[aria-pressed="true"] { background: var(--soft); border-color: var(--line); }
-:where(body[data-screen~="diary"]) .diary-task-picker span { font-size: .875rem; }
+:where(body[data-screen~="diary"]) .diary-task-stack { display: grid; gap: 12px; }
 :where(body[data-screen~="diary"]) .diary-task-view { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
 :where(body[data-screen~="diary"]) .diary-task-copy h3, :where(body[data-screen~="diary"]) .diary-task-copy p { margin: 0 0 6px; }
 :where(body[data-screen~="diary"]) .diary-task-text { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -765,7 +629,7 @@
   white-space: nowrap;
 }
 :where(body[data-screen~="diary"]) .diary-photo-remove { margin-inline-start: auto; }
-:where(body[data-screen~="diary"]) .diary-photo-frame img { display: block; width: 100%; max-height: min(44dvh, 420px); aspect-ratio: 4 / 3; object-fit: contain; background: var(--soft); border-radius: 8px; }
+:where(body[data-screen~="diary"]) .diary-photo-frame img { display: block; width: 100%; max-height: min(44dvh, 420px); aspect-ratio: 4 / 3; object-fit: contain; background: var(--primary-soft); border-radius: 8px; }
 :where(body[data-screen~="diary"]) .diary-photo-navigation { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; margin-top: 6px; }
 :where(body[data-screen~="diary"]) .diary-photo-navigation p { grid-column: 2; }
 :where(body[data-screen~="diary"]) .diary-photo-navigation button:last-child { grid-column: 3; }
@@ -868,34 +732,60 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 :where(body[data-screen~="diary"]) #baseFields > .field { min-width: 0; }
 
 
-:where(body[data-screen~="diary"]) .diary-task-switch[hidden] { display: none; }
-:where(body[data-screen~="diary"]) .diary-task-switch > summary {
-  cursor: pointer;
-  min-height: 48px;
-  padding: 12px;
+:where(body[data-screen~="diary"]) #diaryList .pagehead:has(.diary-list-create) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+:where(body[data-screen~="diary"]) .diary-card-list {
+  display: grid;
+  gap: 10px;
+}
+
+:where(body[data-screen~="diary"]) .diary-card {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
-:where(body[data-screen~="diary"]) .diary-task-switch .diary-task-picker { margin-top: 4px; }
-:where(body[data-screen~="diary"]) #diaryList .pagehead:has(.diary-list-create) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-:where(body[data-screen~="diary"]) #diaryList .diary-table.is-card-table tbody td.is-title { grid-column: auto; }
-:where(body[data-screen~="diary"]) #diaryList .diary-table.is-card-table tbody td.tnum { grid-column: 1 / -1; }
-:where(body[data-screen~="diary"]) #diaryList .diary-table.is-card-table tbody td.tnum::before { content: none; }
-:where(body[data-screen~="diary"]) #diaryList .diary-card-link::before { content: ""; position: absolute; inset: 0; border-radius: 12px; z-index: 1; }
-:where(body[data-screen~="diary"]) #diaryList .diary-card-link:focus-visible::before { outline: 2px solid currentColor; outline-offset: -2px; }
 
+:where(body[data-screen~="diary"]) .diary-card:hover {
+  border-color: var(--primary);
+}
 
-:where(body[data-screen~="diary"]) #diaryList .diary-table.is-card-table tbody td.is-title,
-:where(body[data-screen~="diary"]) #diaryList .diary-table.is-card-table tbody td.diary-card-plan {
-  order: -1;
+:where(body[data-screen~="diary"]) .diary-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+:where(body[data-screen~="diary"]) .diary-card-heading,
+:where(body[data-screen~="diary"]) .diary-card-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+:where(body[data-screen~="diary"]) .diary-card-heading {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
   font-size: 16px;
   font-weight: 800;
-  padding-bottom: 6px !important;
-  border-bottom: 1px solid var(--line) !important;
 }
-:where(body[data-screen~="diary"]) #diaryList .diary-card-plan::before { display: none; }
-:where(body[data-screen~="diary"]) #diaryList .diary-card-preview {
+
+:where(body[data-screen~="diary"]) .diary-card-facts,
+:where(body[data-screen~="diary"]) .diary-card-facts dd {
+  margin: 0;
+}
+
+:where(body[data-screen~="diary"]) .diary-card-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+:where(body[data-screen~="diary"]) .diary-card-preview {
   background-color: var(--soft);
   border-radius: 6px;
   padding: 0 8px;
@@ -908,7 +798,7 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-:where(body[data-screen~="diary"]) #diaryList .diary-card-preview[hidden] { display: none; }
+:where(body[data-screen~="diary"]) .diary-card-preview[hidden] { display: none; }
 
 :where(body[data-screen~="diary"]) .diary-template-search {
   display: grid;
@@ -922,7 +812,7 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 :where(body[data-screen~="diary"]) .editor-workpanel .diary-voice-heading > .btn { flex: 0 0 auto; width: auto; margin: 0; font-size: 15px; padding-inline: 8px; }
 
 :where(body[data-screen~="diary"]) .diary-voice-heading [hidden], :where(body[data-screen~="diary"]) .diary-voice-feedback[hidden] { display: none; }
-:where(body[data-screen~="diary"]) .diary-voice-feedback, :where(body[data-screen~="diary"]) .diary-voice-state { padding: 10px 12px; border-radius: 8px; background: #e6efe3; }
+:where(body[data-screen~="diary"]) .diary-voice-feedback, :where(body[data-screen~="diary"]) .diary-voice-state { padding: 10px 12px; border-radius: 8px; background: var(--primary-soft); }
 :where(body[data-screen~="diary"]) .diary-voice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 :where(body[data-screen~="diary"]) .diary-voice-state[hidden] { display: none; }
 
@@ -939,4 +829,34 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 :where(body[data-screen~="diary"]) .editor-workpanel .diary-work-header .diary-voice-heading > .btn { padding-inline: 6px; }
 @container (max-width: 272px) {
   :where(body[data-screen~="diary"]) .diary-work-header .diary-voice-heading { grid-column: 1 / -1; }
+}
+
+:where(body[data-screen~="diary"]) .diary-detail-page {
+  padding-bottom: 80px;
+}
+
+:where(body[data-screen~="diary"]) .diary-scroll-top {
+  position: fixed;
+  right: calc(var(--app-gutter) + 16px);
+  z-index: 21;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 50%;
+  background: #353940;
+  background: linear-gradient(155deg, rgb(68 75 85 / 86%), rgb(25 29 35 / 90%));
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 3px 12px rgb(0 0 0 / 18%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:where(body[data-screen~="diary"]) .diary-scroll-top:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }

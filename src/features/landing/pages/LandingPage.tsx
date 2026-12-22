@@ -30,7 +30,7 @@ export function LandingPage() {
       <main id="landingMain" className="landing-main" tabIndex={-1}>
         <section className="landing-hero" aria-label="서비스 소개">
           <div className="landing-hero-copy">
-            <Badge tone="success">데이터 기반 디지털 스마트농업</Badge>
+            <Badge tone="information">데이터 기반 디지털 스마트농업</Badge>
             <h1>
               농민이 언제 어디서나 쓰는
               <br />

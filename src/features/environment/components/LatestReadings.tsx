@@ -1,3 +1,4 @@
+import { Badge } from '../../../shared/components/Krds';
 import { dateTime } from '../../../shared/utils/date';
 import { MEASUREMENTS, type EnvironmentReading, type Measurement, type MeasurementKey } from '../types';
 
@@ -106,10 +107,10 @@ export function LatestReadings({ latest }: { latest: EnvironmentReading | null }
       <div className="panel-head">
         <div className="panel-head-title">
           <h2>최근 측정 현황</h2>
-          <span className="iot-live-pill">
+          <Badge tone="success" className="iot-live-pill">
             <span className="iot-live-dot" aria-hidden="true" />
             실시간 센서
-          </span>
+          </Badge>
         </div>
         <span className="counter">기준 시각 {dateTime(latest.measuredAt, '-')}</span>
       </div>

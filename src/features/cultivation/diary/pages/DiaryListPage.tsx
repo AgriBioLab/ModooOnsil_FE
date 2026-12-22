@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { CardTable, type Column } from '../../../../shared/components/CardTable';
 import { SingleDatePicker } from '../../../../shared/components/DatePicker';
 import { FilterForm } from '../../../../shared/components/FilterForm';
 import { Pagination } from '../../../../shared/components/Pagination';
@@ -14,8 +13,8 @@ import { fetchGreenhouses } from '../../../greenhouse/api';
 import { fetchPlans } from '../../plan/api';
 import { fetchDiaryPage } from '../api';
 import { DiaryCalendar } from '../components/DiaryCalendar';
-import { DiaryPreview } from '../components/DiaryPreview';
-import type { DiaryFilters, DiarySummary } from '../types';
+import { DiaryCard } from '../components/DiaryCard';
+import type { DiaryFilters } from '../types';
 
 const FILTER_KEYS: Array<keyof DiaryFilters> = ['planName', 'greenhouseName', 'cropName', 'varietyName', 'workedDate'];
 
@@ -138,16 +137,11 @@ export function DiaryListPage() {
           </div>
           {view === 'list' ? (
             <>
-              <div id="diaryTableWrap" className="tablewrap">
-                <CardTable
-                  caption="재배일지작업 목록"
-                  className="diary-table"
-                  columns={columns(list.data?.total ?? 0, list.data?.page ?? 1, list.data?.size ?? 10)}
-                  rows={list.data?.items ?? []}
-                  rowKey={diary => diary.diaryId}
-                  emptyMessage={list.loading ? '목록을 불러오는 중입니다.' : list.error || '조회 결과가 없습니다.'}
-                  emptyIsError={Boolean(list.error)}
-                />
+              <div className="diary-card-list">
+                {list.loading && <p className="empty">목록을 불러오는 중입니다.</p>}
+                {!list.loading && list.error && <p className="empty" role="alert">{list.error}</p>}
+                {!list.loading && !list.error && !list.data?.items.length && <p className="empty">조회 결과가 없습니다.</p>}
+                {list.data?.items.map(diary => <DiaryCard key={diary.diaryId} diary={diary} />)}
               </div>
               {list.data && (
                 <Pagination page={list.data.page} totalPages={list.data.totalPages} onChange={list.goTo} label="재배일지 목록 페이지" />
@@ -160,41 +154,4 @@ export function DiaryListPage() {
       </div>
     </Page>
   );
-}
-
-/** 목록 표의 칸. 번호는 전체 건수에서 거꾸로 센다. */
-function columns(total: number, page: number, size: number): Column<DiarySummary>[] {
-  const workDate = (diary: DiarySummary) => diary.workedAt.slice(0, 10);
-  return [
-    { header: '번호', className: 'row-index', hideOnCard: true, cell: (_, index) => total - (page - 1) * size - index },
-    {
-      header: '실제 작업일',
-      cell: diary => (
-        <Link
-          className="linkbtn diary-card-link"
-          to={`/cultivation-diaries/${diary.diaryId}`}
-          aria-label={`${workDate(diary)} ${diary.planName} 일지 상세`}
-        >
-          {workDate(diary)}
-        </Link>
-      ),
-    },
-    { header: '온실명', cell: diary => diary.greenhouseName },
-    { header: '품목명', cell: diary => diary.cropName },
-    { header: '품종명', cell: diary => diary.varietyName },
-    { header: '작기계획명', className: 'diary-card-plan', cell: diary => diary.planName },
-    { header: '생육단계', cell: diary => diary.growthStage || '-' },
-    {
-      header: '작업 건수 (전체/미완료)',
-      className: 'tnum',
-      cell: diary => (
-        <>
-          <DiaryPreview diaryId={diary.diaryId} />
-          <span>
-            작업 {diary.taskCount}건 · 미완료 {diary.incompleteTaskCount}건
-          </span>
-        </>
-      ),
-    },
-  ];
 }

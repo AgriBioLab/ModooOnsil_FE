@@ -47,11 +47,11 @@
   --muted: var(--krds-light-color-text-subtle, #464c53);
   --line: var(--krds-light-color-border-gray-light, #cdd1d5);
   --line-dark: var(--krds-light-color-border-gray, #8a949e);
-  --primary: var(--krds-color-light-success-60, #267337);
-  --primary-hover: var(--krds-color-light-success-70, #285d33);
-  --primary-pressed: var(--krds-color-light-success-80, #1f4727);
-  --primary-soft: var(--krds-color-light-success-10, #d8eedd);
-  --primary-text: var(--krds-color-light-success-70, #285d33);
+  --primary: var(--krds-color-light-primary-60, #0b50d0);
+  --primary-hover: var(--krds-color-light-primary-70, #083891);
+  --primary-pressed: var(--krds-color-light-primary-80, #052561);
+  --primary-soft: var(--krds-color-light-primary-5, #ecf2fe);
+  --primary-text: var(--krds-color-light-primary-70, #083891);
   --krds-light-color-button-primary-fill: var(--primary);
   --krds-light-color-button-primary-fill-hover: var(--primary-hover);
   --krds-light-color-button-primary-fill-pressed: var(--primary-pressed);

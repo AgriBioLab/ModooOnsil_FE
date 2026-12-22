@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useConfirm } from '../../../../shared/components/confirm';
 import { useToast } from '../../../../shared/components/toast';
@@ -18,6 +18,33 @@ export function DiaryDetailPage() {
   const confirm = useConfirm();
   const { diary, error } = useDiary(diaryId);
   const [deleting, setDeleting] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const actionBar = useRef<HTMLDivElement>(null);
+  const [topClearance, setTopClearance] = useState(0);
+
+  useEffect(() => {
+    function updateTopPosition() {
+      const visible = window.scrollY >= 400;
+      const actionTop = actionBar.current?.getBoundingClientRect().top ?? window.innerHeight;
+      setShowTop(visible);
+      setTopClearance(visible && actionTop > 0 ? Math.max(0, Math.ceil(window.innerHeight - actionTop + 12)) : 0);
+    }
+
+    updateTopPosition();
+    window.addEventListener('scroll', updateTopPosition, { passive: true });
+    window.addEventListener('resize', updateTopPosition);
+    return () => {
+      window.removeEventListener('scroll', updateTopPosition);
+      window.removeEventListener('resize', updateTopPosition);
+    };
+  }, [diary]);
+
+  function scrollToTop() {
+    heading.current?.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+  }
 
   async function handleDelete() {
     if (!diary) return;
@@ -43,10 +70,10 @@ export function DiaryDetailPage() {
     : '';
 
   return (
-    <Page crumb="재배일지작업 / 상세">
+    <Page crumb="재배일지작업 / 상세" mainClassName="diary-detail-page">
       <div className="pagehead">
         <div>
-          <h1>재배일지작업 상세</h1>
+          <h1 ref={heading} tabIndex={-1}>재배일지작업 상세</h1>
           {error && <p id="detailErrorMsg">{error}</p>}
         </div>
         {error && (
@@ -80,7 +107,7 @@ export function DiaryDetailPage() {
               <div className="diary-task-browser">
                 {diary ? <TaskBrowser tasks={diary.tasks} /> : <p className="empty">작업내용을 불러오는 중입니다.</p>}
               </div>
-              <div className="form-actions detail-action-bar">
+              <div ref={actionBar} className="form-actions detail-action-bar">
                 <Link className="btn" to="/cultivation-diaries">
                   목록
                 </Link>
@@ -94,6 +121,19 @@ export function DiaryDetailPage() {
             </div>
           </section>
         </div>
+      )}
+      {diary && !error && showTop && (
+        <button
+          type="button"
+          className="diary-scroll-top"
+          aria-label="맨 위로 이동"
+          onClick={scrollToTop}
+          style={{ bottom: `max(calc(var(--tabbar-h) + var(--safe-bottom) + 12px), ${topClearance}px)` }}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m3 10 9-5 9 5M3 18l9-5 9 5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       )}
     </Page>
   );

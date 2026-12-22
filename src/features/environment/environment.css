@@ -104,9 +104,6 @@
   gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eaf6ee;
-  border: 1px solid #c5e3ce;
-  color: #1e6b34;
   font-size: 11px;
   font-weight: 700;
 }
@@ -246,9 +243,6 @@
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  background: #edf6f0;
-  border: 1px solid #cce3d4;
-  color: #1f6b3c;
   font-size: 12px;
   font-weight: 700;
 }
