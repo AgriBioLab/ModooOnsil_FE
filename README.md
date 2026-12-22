@@ -7,16 +7,18 @@
 | 구분        | 기술                                                                            |
 | ----------- | ------------------------------------------------------------------------------- |
 | 화면        | React 19 + TypeScript, React Router 8, Vite 8                                   |
+| API 호출    | axios (`src/shared/api/client.ts`)                                              |
 | 디자인      | KRDS(디지털 정부 디자인 시스템) 일부 + 자체 CSS, 모바일 전용(PC는 가운데 480px) |
 | 배포용 서버 | Node.js, Express 5, http-proxy-middleware (`server/index.js`)                   |
-| 린트        | ESLint (react-hooks, react-refresh)                                             |
+| 린트·포맷   | ESLint (react-hooks, react-refresh), Prettier                                   |
+| 실행 환경   | Docker (`Dockerfile`)                                                           |
 
 ## 동작 방식
 
-브라우저는 FE 주소(기본 `http://localhost:5432`)로만 요청합니다. `/api/**`는 BE(기본 `http://localhost:8881`)로 넘어가므로 CORS 설정이 필요 없습니다.
+브라우저는 FE 주소(기본 `http://localhost:5432`)로만 요청합니다. `/api/**`(API)와 `/files/**`(작업 사진)는 BE(기본 `http://localhost:8881`)로 넘어가므로 CORS 설정이 필요 없습니다.
 
-- 개발: Vite 개발 서버가 `/api`를 BE로 프록시합니다 (`vite.config.ts`).
-- 배포: `npm run build`로 만든 `dist/`를 Express가 서빙하고 `/api`를 BE로 프록시합니다. 그 밖의 주소는 모두 `index.html`을 돌려주고, 어떤 화면을 그릴지는 React Router가 정합니다.
+- 개발: Vite 개발 서버가 `/api`·`/files`를 `.env`의 `BACKEND_URL`로 프록시합니다 (`vite.config.ts`).
+- 배포: `npm run build`로 만든 `dist/`를 Express가 서빙하고 `/api`·`/files`를 BE로 프록시합니다. 그 밖의 주소는 모두 `index.html`을 돌려주고, 어떤 화면을 그릴지는 React Router가 정합니다.
 - 로그인: `POST /api/auth/login` 응답의 `Authorization` 헤더(JWT)를 localStorage(`modooonsil.token`)에 저장해 API 요청마다 붙입니다. API가 401을 주면 토큰을 지우고 로그인 화면으로 보냅니다 (`src/shared/api/client.ts`).
 
 ## 실행
@@ -36,9 +38,9 @@ npm run dev
 `.env` 예시 (`.env`는 커밋하지 않습니다):
 
 ```dotenv
-# 배포용 서버(npm start) 포트 (기본 5432)
+# 배포용 서버(npm start) 포트 (기본 5432). npm run dev는 vite.config.ts의 5432 고정
 PORT=5432
-# /api 요청을 보낼 BE 주소 (기본 http://localhost:8881)
+# /api·/files 요청을 보낼 BE 주소 (기본 http://localhost:8881). dev·start 모두 사용
 BACKEND_URL=http://localhost:8881
 ```
 
@@ -49,6 +51,17 @@ BACKEND_URL=http://localhost:8881
 | `npm start`      | `dist/`를 서빙하는 Express 서버 (배포용, 먼저 build) |
 | `npm run lint`   | ESLint                                               |
 | `npm run format` | Prettier로 코드 모양 맞추기 (`.prettierrc.json`)     |
+
+### Docker로 실행
+
+```bash
+docker build -t modooonsil-fe .
+docker run --rm -p 5432:5432 -e BACKEND_URL=http://host.docker.internal:8881 modooonsil-fe
+```
+
+이미지는 `npm run build` 결과와 `server/`만 담아 Express(`node server/index.js`)로 실행합니다. 설정은 `.env` 대신 환경변수(`PORT`, `BACKEND_URL`)로 넘깁니다. 컨테이너 안의 `localhost`는 컨테이너 자신이므로 `BACKEND_URL`에는 BE 주소(같은 compose면 서비스 이름, 내 PC의 BE면 `host.docker.internal`)를 씁니다.
+
+> 재배일지 AI 작성의 음성 입력은 브라우저가 HTTPS에서만 마이크를 허용해서, HTTPS를 적용하기 전까지 꺼 두었습니다 (`useSpeechInput.ts`).
 
 ## 폴더 구조
 
@@ -62,7 +75,7 @@ src/
 │   └── base/              #   레이아웃·공통 컴포넌트·모바일·달력 CSS
 ├── assets/                # 글꼴·이미지
 ├── shared/                # 여러 화면이 같이 쓰는 코드
-│   ├── api/               #   API 호출 (request, 토큰 저장)
+│   ├── api/               #   API 호출 (axios `request`, 토큰 저장)
 │   ├── auth/              #   로그인 회원 정보, 로그인 필요 화면 보호
 │   ├── layouts/           #   상단바·메뉴·하단 탭바, 화면 틀(Page)
 │   ├── components/        #   알림(toast), 확인창(confirm), 표, 쪽 번호, 달력 등
@@ -75,18 +88,19 @@ src/
     ├── crop-standard/     #   품목·생육단계 기준 (API만)
     └── cultivation/
         ├── plan/          #   작기계획
-        └── diary/         #   재배일지·작업
+        ├── diary/         #   재배일지·작업, 작업 사진, AI 작성
+        └── template/      #   작업 템플릿 (API만)
 ```
 
 기능 폴더 안은 모두 같은 모양입니다.
 
-| 파일               | 내용                                                            |
-| ------------------ | --------------------------------------------------------------- |
-| `types.ts`         | API 응답·요청 타입, 화면에서 쓰는 상수                          |
-| `api.ts`           | 그 기능의 API 호출 함수 (컴포넌트에서 `fetch`를 직접 쓰지 않음) |
-| `pages/*Page.tsx`  | 주소 하나에 해당하는 화면                                       |
-| `components/*.tsx` | 그 기능 안에서만 쓰는 화면 조각                                 |
-| `<기능>.css`       | 그 기능 화면 전용 CSS                                           |
+| 파일               | 내용                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `types.ts`         | API 응답·요청 타입, 화면에서 쓰는 상수                                                       |
+| `api.ts`           | 그 기능의 API 호출 함수 (`shared/api`의 `request` 사용, 컴포넌트에서 axios를 직접 쓰지 않음) |
+| `pages/*Page.tsx`  | 주소 하나에 해당하는 화면                                                                    |
+| `components/*.tsx` | 그 기능 안에서만 쓰는 화면 조각                                                              |
+| `<기능>.css`       | 그 기능 화면 전용 CSS                                                                        |
 
 ## 화면 추가하기
 
