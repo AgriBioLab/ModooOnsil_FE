@@ -7,6 +7,7 @@ import type {
   DiaryTaskInput,
   DiaryTaskResponse,
   StageOptions,
+  TaskDraftResponse,
   TaskImageResponse,
 } from './types';
 
@@ -49,6 +50,20 @@ export function updateDiaryTasks(id: string | number, tasks: DiaryTaskInput[]) {
     method: 'PUT',
     body: { tasks },
     fallbackMessage: FALLBACK,
+  });
+}
+
+/** BE가 Gemini를 최대 15초 기다리므로 기본 10초보다 길게 둔다. */
+const AI_DRAFT_TIMEOUT = 30000;
+
+/** 글을 작업 초안으로 바꾼다. 저장하지 않는다. */
+export function createTaskDrafts(workedDate: string, text: string, signal?: AbortSignal) {
+  return request<TaskDraftResponse>(`${BASE}/task-drafts`, {
+    method: 'POST',
+    body: { workedDate, text },
+    signal,
+    timeout: AI_DRAFT_TIMEOUT,
+    fallbackMessage: 'AI 분석에 실패했습니다. 다시 시도하거나 직접 입력하세요.',
   });
 }
 

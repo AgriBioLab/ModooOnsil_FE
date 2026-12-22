@@ -7,6 +7,9 @@ export const TASK_TYPES = ['관수', '방제', '환경 조절', '생육 관리',
 /** 작업내용 최대 글자 수 */
 export const TASK_CONTENT_LIMIT = 300;
 
+/** AI 작성에 넣을 수 있는 최대 글자 수 */
+export const AI_TEXT_LIMIT = 500;
+
 /** 일지 하나에 붙일 수 있는 사진 수 */
 export const DIARY_PHOTO_LIMIT = 10;
 
@@ -58,6 +61,24 @@ export interface DiaryTaskInput {
   taskTime: string;
   taskStatus: string;
   taskContent: string;
+}
+
+/** AI가 만든 작업 초안. 저장된 작업이 아니다. */
+export interface TaskDraft {
+  taskName: string;
+  taskType: string;
+  /** 'HH:mm'. 글에 시각이 없으면 null */
+  taskTime: string | null;
+  /** 알 수 없으면 null */
+  taskStatus: TaskStatus | null;
+  taskContent: string;
+  sourceText: string | null;
+}
+
+/** AI 작업 초안 응답 (POST /api/cultivation-diaries/task-drafts) */
+export interface TaskDraftResponse {
+  tasks: TaskDraft[];
+  warnings: { code: string; sourceText: string | null; message: string }[];
 }
 
 /** BE 작업 사진 한 장 (GET /api/cultivation-diaries/{id}/images) */

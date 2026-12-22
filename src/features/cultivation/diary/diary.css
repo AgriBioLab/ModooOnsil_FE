@@ -815,6 +815,10 @@ html:has(.diary-template-panel[open]) { overflow: hidden; }
 :where(body[data-screen~="diary"]) .diary-voice-feedback, :where(body[data-screen~="diary"]) .diary-voice-state { padding: 10px 12px; border-radius: 8px; background: var(--primary-soft); }
 :where(body[data-screen~="diary"]) .diary-voice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 :where(body[data-screen~="diary"]) .diary-voice-state[hidden] { display: none; }
+:where(body[data-screen~="diary"]) .diary-template-panel .diary-voice-state { margin: 12px 0 0; }
+:where(body[data-screen~="diary"]) .diary-ai-text { width: 100%; margin-top: 8px; }
+:where(body[data-screen~="diary"]) .diary-ai-warnings { display: grid; gap: 8px; margin: 12px 0 0; padding-inline-start: 20px; }
+:where(body[data-screen~="diary"]) .diary-ai-warnings .muted { display: block; }
 
 :where(body[data-screen~="diary"]) .editor-workpanel .panel-head.diary-work-header {
   display: grid;

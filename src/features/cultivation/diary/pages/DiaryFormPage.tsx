@@ -6,12 +6,20 @@ import { Page } from '../../../../shared/layouts/Page';
 import { todayIso } from '../../../../shared/utils/date';
 import { useRequestOrder } from '../../../../shared/utils/useRequestOrder';
 import { createDiary, deleteTaskImage, fetchDiaryPlans, fetchStageOptions, updateDiaryTasks, uploadTaskImages } from '../api';
+import { AiDraftSheet } from '../components/AiDraftSheet';
 import { DiarySummary } from '../components/DiarySummary';
 import { TaskCard } from '../components/TaskCard';
 import { TemplateSheet, type TemplateSheetRequest } from '../components/TemplateSheet';
-import { VoiceSheet } from '../components/VoiceSheet';
-import { isNewTask, newTask, nextTaskTime, photoCount, reasonText, revokePreviews, sortByTime, toTaskInput } from '../tasks';
-import { DIARY_PHOTO_LIMIT, TASK_CONTENT_LIMIT, type DiaryPlan, type StageOptions, type Task, type TaskTemplate } from '../types';
+import { draftToTask, isNewTask, newTask, nextTaskTime, photoCount, reasonText, revokePreviews, sortByTime, toTaskInput } from '../tasks';
+import {
+  DIARY_PHOTO_LIMIT,
+  TASK_CONTENT_LIMIT,
+  type DiaryPlan,
+  type StageOptions,
+  type Task,
+  type TaskDraft,
+  type TaskTemplate,
+} from '../types';
 import { useDiary } from '../useDiary';
 
 /**
@@ -38,7 +46,7 @@ export function DiaryFormPage() {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const [templateSheet, setTemplateSheet] = useState<TemplateSheetRequest | null>(null);
-  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
 
   // 등록: 일지를 쓸 수 있는 작기를 불러와 첫 작기를 고른다.
   useEffect(() => {
@@ -114,6 +122,11 @@ export function DiaryFormPage() {
     addTask(newTask({ name: template.name, ...type, content: template.content, time: '', status: '' }), 'time');
     setTemplateSheet(null);
     notify('템플릿을 불러왔습니다.');
+  }
+
+  function addDrafts(drafts: TaskDraft[]) {
+    setTasks(current => sortByTime([...current, ...drafts.map(draftToTask)]));
+    setFormError('');
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -319,8 +332,8 @@ export function DiaryFormPage() {
                 </span>
               </div>
               <div className="diary-voice-heading">
-                <button className="btn" type="button" onClick={() => setVoiceOpen(true)}>
-                  AI 음성으로 작성
+                <button className="btn" type="button" onClick={() => setAiOpen(true)}>
+                  AI로 작성
                 </button>
                 <button className="btn" id="openDiaryTemplates" type="button" onClick={() => setTemplateSheet({ view: 'list' })}>
                   템플릿 불러오기
@@ -362,7 +375,7 @@ export function DiaryFormPage() {
         </form>
       )}
       {templateSheet && <TemplateSheet request={templateSheet} onClose={() => setTemplateSheet(null)} onApply={applyTemplate} />}
-      {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} />}
+      {aiOpen && <AiDraftSheet workDate={workDate} onClose={() => setAiOpen(false)} onDrafts={addDrafts} />}
     </Page>
   );
 }
