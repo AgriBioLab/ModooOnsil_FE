@@ -63,5 +63,7 @@ export function useSpeechInput(onText: (text: string) => void) {
     }
   }
 
-  return { supported: Boolean(findRecognition()), listening, error, start, stop: () => active.current?.stop() };
+  // return { supported: Boolean(findRecognition()), listening, error, start, stop: () => active.current?.stop() };
+  // 음성 접근 허용은 HTTPS 환경에서만 가능하여 일단 비활성화
+  return { supported: false, listening, error, start, stop: () => active.current?.stop() };
 }
